@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Satış fiyatı hesaplayıcı</title>
+<meta name="description" content="Trendyol satıcıları için satış fiyatı hesaplayıcı. Komisyon, kargo baremi, hizmet bedeli, KDV ve stopaj dahil, istediğin kârı bırakan fiyatı gösterir.">
+<meta property="og:title" content="Kaça satmalıyım?"><meta property="og:description" content="Trendyol satıcıları için satış fiyatı hesaplayıcı.">
+<meta name="theme-color" content="#39532e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2339532e'/%3E%3Cpath d='M7 20h18' stroke='%23e2b363' stroke-width='5'/%3E%3Cpath d='M7 12h11' stroke='%23bfe095' stroke-width='5'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf7ef,#181b14);--ink:light-dark(#272b20,#f0eee2);--mut:light-dark(#616553,#b0b3a0);--line:light-dark(#d8d1bf,#3d4334);--soft:light-dark(#efe9db,#23281d);--act:light-dark(#4b6c3a,#a6c787);--pan:light-dark(#39532e,#2c4026);--cost:#f6eedc;--ty:#e2b363;--tax:#dc8a68;--win:#bfe095}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100vh}
+.form{padding:clamp(20px,3.5vw,48px);padding-left:max(16px,calc((100vw - 1240px)/2));display:grid;gap:24px;align-content:start}
+h1{font-weight:800;font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-weight:800;font-size:22px;line-height:1.2;margin:0 0 12px}
+.form header p{margin:8px 0 0;color:var(--mut)}
+.q{display:grid;gap:8px;border:0;padding:0;margin:0}
+.q>label,.q>legend,.q>.lb{font-weight:600;font-size:17px;padding:0;margin:0 0 8px}
+.q>label,.q>.lb{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.inp{display:flex;align-items:center;flex:1 1 150px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);height:52px;padding-inline:14px}
+.inp:focus-within{border-color:var(--act)}
+.inp input{flex:1;border:0;background:none;outline:0;height:100%;font-size:20px;font-weight:600;width:100%}
+.inp span{color:var(--mut);padding-left:8px;white-space:nowrap}
+.sm .inp{height:46px}.sm .inp input{font-size:16px;font-weight:500}
+.seg{display:flex;background:var(--soft);border-radius:10px;padding:4px;gap:4px;flex:1 1 auto}
+.seg label{flex:1;position:relative;display:grid;place-content:center;text-align:center;min-height:44px;padding:4px 12px;border-radius:7px;cursor:pointer;font-weight:500;line-height:1.2}
+.seg small{color:var(--mut);font-size:13px;font-weight:400}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg label:has(:checked){background:var(--bg);box-shadow:0 0 0 1.5px var(--act);font-weight:600}
+.seg label:has(:focus-visible){outline:3px solid var(--act);outline-offset:2px}
+select{height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;width:100%;font-size:16px}
+.hint{margin:0;color:var(--mut);font-size:14px}
+.hint b{color:var(--ink);font-weight:600}
+.cb{position:relative}
+#kl{position:absolute;z-index:5;top:calc(100% + 4px);left:0;right:0;max-height:340px;overflow-y:auto;background:var(--bg);border:1.5px solid var(--act);border-radius:10px;margin:0;padding:4px;list-style:none;box-shadow:0 12px 32px #0003}
+#kl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 10px;border-radius:7px;cursor:pointer}
+#kl li small{grid-column:1;color:var(--mut);font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#kl li b{font-weight:600}#kl li i{font-style:normal;font-weight:600;grid-row:1;grid-column:2}
+#kl li[aria-selected=true],#kl li:hover{background:var(--soft)}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none;margin-left:3px}
+details[open]>summary::before{transform:rotate(45deg)}
+.more{border-top:1px solid var(--line);padding-top:8px}
+.more summary small{font-weight:400;color:var(--mut);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;padding-block:8px 4px;align-items:start}
+.grid .q>label{font-size:15px}
+.link{background:none;border:0;color:var(--act);font-weight:600;padding:0;min-height:44px;text-align:left}
+.res{background:var(--pan);color:#fff}
+.stick{position:sticky;top:0;padding:clamp(24px,3.5vw,48px);padding-right:max(16px,calc((100vw - 1240px)/2));display:grid;gap:20px;align-content:start}
+.res :focus-visible{outline-color:#fff}
+.lead{font-weight:600;font-size:18px;margin:0}
+.price{font-weight:800;font-size:clamp(52px,8.2vw,104px);line-height:.95;letter-spacing:-.04em;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
+.price small{font-size:.38em;letter-spacing:0;margin-left:.15em}
+.sub{margin:0;font-size:17px}
+.bar{display:flex;height:56px;border-radius:8px;overflow:hidden;margin-top:4px}
+.bar i{display:block;transition:width .25s}
+.leg{display:grid;gap:0;margin:0}
+.leg div{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ffffff40}
+.leg div:last-child{border:0;font-weight:800;font-size:20px}
+.leg i{width:16px;height:16px;border-radius:4px}
+.leg dt small{display:block;font-size:14px;font-weight:400;opacity:.9}
+.leg dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tips{display:grid;gap:8px}
+.tips button{background:#fbf6ea;color:#272b20;border:0;border-radius:10px;padding:12px 14px;text-align:left;line-height:1.35;font-size:15px;min-height:44px}
+.tips button b{font-weight:800}
+.tips u{color:#3f6130;font-weight:600;text-decoration:none;white-space:nowrap}
+.cp{background:none;border:1.5px solid #ffffffa0;color:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;justify-self:start}
+.err{background:#fbf6ea;color:#96391f;border-radius:10px;padding:14px 16px;margin:0;font-weight:600}
+.low{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1240px)/2));display:grid;gap:4px}
+.low>details{border-bottom:1px solid var(--line)}
+.low>details>summary{font-size:20px;font-weight:800;min-height:64px}
+.low>details>div{padding:0 0 24px 22px}
+table{border-collapse:collapse;width:100%;max-width:720px;font-variant-numeric:tabular-nums}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;white-space:nowrap;font-weight:600;padding-left:16px}
+td small{display:block;color:var(--mut);font-size:14px}
+tr.t td{font-weight:800;border-bottom:2px solid var(--ink)}
+.car{display:grid;gap:6px;max-width:820px}
+.car button{display:grid;grid-template-columns:130px minmax(0,1fr) 96px;gap:12px;align-items:center;background:none;border:0;padding:0;min-height:44px;text-align:left}
+.car span{height:26px;background:var(--line);border-radius:5px}
+.car [aria-pressed=true]{font-weight:800}.car [aria-pressed=true] span{background:var(--act)}
+.car em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.low ul{margin:0;padding-left:18px;max-width:70ch;display:grid;gap:8px}
+.low a{color:var(--act)}
+.foot{color:var(--mut);font-size:14px;margin:20px 0 0;max-width:75ch}
+.dock{display:none}
+.warn{background:#e2b363;color:#272b20;padding:10px 16px;text-align:center;font-weight:600}
+@media(max-width:820px){
+.top{grid-template-columns:minmax(0,1fr);min-height:0}
+.form{padding:24px 16px 28px}.stick{position:static;padding:28px 16px 32px}
+.price{font-size:clamp(52px,17vw,88px)}
+.low{padding-bottom:110px}.low>details>div{padding-left:0}
+.dock{position:fixed;inset:auto 0 0;display:flex;justify-content:space-between;align-items:center;background:var(--pan);color:#fff;border:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));width:100%;z-index:9;box-shadow:0 -4px 20px #0003;text-align:left}
+.dock b{font-size:24px;font-weight:800}.dock.off{display:none}
+.car button{grid-template-columns:104px minmax(0,1fr) 88px;gap:8px}
+}
+@media(max-width:480px){.seg label{padding-inline:6px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="warn" id="warn" hidden></div>
+<main>
+<div class="top">
+<form class="form" id="f" autocomplete="off">
+<header><h1>Kaça satmalıyım?</h1><p>Trendyol’da satacağın ürünün fiyatını hesaplar. Örnek değerlerle açılır, kendi ürününü yaz.</p></header>
+
+<div class="q"><label for="cost">Ürün sana kaça mal oluyor?</label>
+<div class="row"><div class="inp"><input id="cost" inputmode="decimal"><span>TL</span></div>
+<div class="seg" role="radiogroup" aria-label="Maliyetin KDV durumu"><label><input type="radio" name="costInc" id="ci1" value="1">KDV dahil</label><label><input type="radio" name="costInc" id="ci0" value="0">KDV hariç</label></div></div></div>
+
+<div class="q"><label for="kat">Ne satıyorsun?</label>
+<div class="cb"><div class="inp"><input id="kat" type="text" role="combobox" aria-expanded="false" aria-controls="kl" aria-autocomplete="list" placeholder="Ürününü yaz: tişört, kupa, kulaklık"></div><ul id="kl" role="listbox" hidden></ul></div>
+<p class="hint" id="katH"></p>
+<div class="seg" role="radiogroup" aria-label="Ürünün KDV oranı" id="vatS"></div>
+<p class="hint" id="vatH"></p></div>
+
+<div class="q"><label for="goal">Bir satıştan ne kadar kazanmak istiyorsun?</label>
+<div class="row"><div class="inp"><input id="goal" inputmode="decimal"><span id="goalU">TL</span></div>
+<div class="seg" role="radiogroup" aria-label="Kâr birimi"><label><input type="radio" name="goalT" id="gt0" value="tl">TL</label><label><input type="radio" name="goalT" id="gt1" value="pct">Maliyetin %’si</label></div></div>
+<p class="hint" id="goalH"></p></div>
+
+<fieldset class="q"><legend>Paketin ne kadar büyük?</legend>
+<div class="seg" id="sizeS"></div>
+<div class="row sm" id="dims" hidden>
+<div class="inp"><input id="en" inputmode="decimal" aria-label="En"><span>en cm</span></div><div class="inp"><input id="boy" inputmode="decimal" aria-label="Boy"><span>boy cm</span></div><div class="inp"><input id="yuk" inputmode="decimal" aria-label="Yükseklik"><span>yük. cm</span></div><div class="inp"><input id="kg" inputmode="decimal" aria-label="Ağırlık"><span>kg</span></div></div>
+<p class="hint" id="sizeH"></p></fieldset>
+
+<fieldset class="q"><legend>Siparişi ne zaman kargoya verirsin?</legend><div class="seg" id="dayS"></div></fieldset>
+
+<div class="q"><label for="car">Kargo firması</label><select id="car"></select></div>
+
+<details class="more" id="more"><summary><span>Daha hassas hesapla <small id="moreH"></small></span></summary>
+<div class="grid sm">
+<div class="q"><label for="ret">100 siparişten kaçı iade gelir?</label><div class="inp"><input id="ret" inputmode="decimal"><span>%</span></div><p class="hint">İadede iki yönün kargosu ve hizmet bedeli sende kalır.</p></div>
+<div class="q"><label for="pack">Paket malzemesi</label><div class="inp"><input id="pack" inputmode="decimal"><span>TL, KDV dahil</span></div></div>
+<div class="q"><label for="disc">Yapacağın indirim ya da kupon</label><div class="inp"><input id="disc" inputmode="decimal"><span>%</span></div><p class="hint">İndirimden sonra da kârın korunur.</p></div>
+<div class="q"><label for="ads">Reklam gideri</label><div class="inp"><input id="ads" inputmode="decimal"><span>satışın %’si</span></div></div>
+<div class="q"><label for="lvl">Satıcı durumun</label><select id="lvl"></select><p class="hint">Seviyeni panelde Ticari Şartlar ekranında görürsün. Kadın girişimci oranı belirli bir ciroya kadar geçerlidir.</p></div>
+<div class="q" id="brQ"><label for="br">Marka</label><select id="br"></select></div>
+<div class="q"><label for="own">Komisyonu kendin yaz</label><div class="inp"><input id="own" inputmode="decimal" placeholder="Tablodaki oran"><span>%</span></div><p class="hint">Paneldeki oranın farklıysa onu yaz.</p></div>
+<div class="q"><label for="cv">Alış faturandaki KDV</label><select id="cv"><option value="same">Ürünle aynı</option><option value="0">Faturasız ya da %0</option><option value="1">%1</option><option value="10">%10</option><option value="20">%20</option></select></div>
+<div class="q"><label for="st">E-ticaret stopajı (%1)</label><select id="st"><option value="1">Gider say</option><option value="0">Sayma ya da muafım</option></select><p class="hint">Yıl sonu vergisinden düşülür; ek vergi değildir.</p></div>
+<div class="q"><label for="rnd">Fiyatın sonu</label><select id="rnd"><option value="">Kuruşuna kadar</option><option value="0.90">,90 ile bitsin</option><option value="0.99">,99 ile bitsin</option></select></div>
+</div></details>
+<button type="button" class="link" id="reset">Örnek değerlere dön</button>
+</form>
+
+<section class="res" id="res" aria-live="polite"><div class="stick">
+<p class="err" id="err" hidden></p>
+<div id="ok" style="display:grid;gap:20px">
+<div><p class="lead" id="lead">Satış fiyatın</p><p class="price" id="price"></p><p class="sub" id="sub" style="margin-top:10px"></p></div>
+<div class="bar" id="bar" role="img"></div>
+<dl class="leg" id="leg"></dl>
+<div class="tips" id="tips"></div>
+<button type="button" class="cp" id="cp">Fiyatı kopyala</button>
+</div></div></section>
+</div>
+
+<section class="low">
+<details id="d1"><summary>Hesabın tamamı</summary><div><table><tbody id="tab"></tbody></table></div></details>
+<details id="d2"><summary>Bu fiyata satarsam ne kalır?</summary><div class="sm"><div class="q" style="max-width:360px"><label for="tryP">Denemek istediğin fiyat</label><div class="inp"><input id="tryP" inputmode="decimal"><span>TL</span></div></div><p id="tryR" style="font-size:18px"></p></div></details>
+<details id="d3"><summary>Kargo firmasına göre fiyat</summary><div><p class="hint" style="margin-bottom:12px">Aynı kârı bırakan satış fiyatı. Firmaya dokunursan hesaba geçer.</p><div class="car" id="cars"></div></div></details>
+<details id="d4"><summary>Kurallar ve kaynaklar</summary><div><ul>
+<li>Müşterinin ödediği sipariş 350 TL’nin altında ve paket en fazla 10 desiyse kargo sabit ücretlidir. Sınırlar 200 TL ve 350 TL’dir. Üstünde desi tarifesi geçerlidir.</li>
+<li>Desi = en × boy × yükseklik ÷ 3000. Ağırlık daha büyükse ağırlık sayılır, küsurat yukarı yuvarlanır.</li>
+<li>En geç ertesi gün kargoya verilen siparişte ucuz barem geçerlidir. Süre uzunsa ya da söz tutulmazsa pahalı barem uygulanır.</li>
+<li>Komisyon, senin yaptığın indirim düşüldükten sonraki KDV dahil fiyattan kesilir. Oranın içinde KDV vardır.</li>
+<li>Hizmet bedeli gönderi başına 10,99 TL + KDV’dir. “Bugün Kargoda” etiketiyle aynı gün çıkan siparişte 4,99 TL + KDV’dir.</li>
+<li>İade kargosunu satıcı öder. Resmî sayfalar iadede barem konusunda birbiriyle çelişiyor; burada daha yüksek olan desi fiyatı kullanılır.</li>
+<li>PTT’nin barem fiyatı resmî sayfada 38,74 TL, 10 Ağustos tarihli resmî PDF’te 40,41 TL’dir. Burada resmî sayfadaki fiyat kullanılır.</li>
+<li>Hesap tek ürünlük sipariş içindir. Müşteri birden çok ürün alırsa sipariş üst bareme geçebilir.</li>
+<li>Kâr, KDV ödendikten sonra ve gelir ya da kurumlar vergisinden önceki tutardır. KDV mükellefi olduğun varsayılır.</li>
+</ul>
+<h2 style="margin-top:28px">Veriler</h2><ul>
+<li>Barem: 10 Ağustos 2026’dan beri geçerli. <a href="https://akademi.trendyol.com/satici-bilgi-merkezi/detay/kargo-baremi-uygulamasi">Trendyol, Kargo Baremi Uygulaması</a></li>
+<li>Desi: <a href="https://tymp.mncdn.com/prod/documents/trendyol_guncel_kargo_fiyatlari.pdf">Trendyol kargo fiyat listesi (10 Ağustos 2026)</a>. PTT’nin 5 Ekim 2026’da değişen 1–9 desi fiyatları <a href="https://ezv.com.tr/kargo-ucretleri/trendyol">EZV</a> ve <a href="https://www.parasut.com/blog/trendyol-kargo-ucretleri">Paraşüt</a> listelerinden alındı.</li>
+<li>Komisyon: <a href="https://tymp.mncdn.com/prod/documents/engagement/yasal_surecler/guncel_trendyol_komisyon_oranlari.pdf">Trendyol komisyon tablosu (Ağustos 2026 sürümü)</a>. Kampanya tarifeleri ve mağazana özel oranlar bu tabloda yoktur.</li>
+<li>Hizmet bedeli: <a href="https://akademi.trendyol.com/satici-bilgi-merkezi/detay/platform-hizmet-bedeli">Trendyol, Platform Hizmet Bedeli</a></li>
+<li>Stopaj: <a href="https://akademi.trendyol.com/satici-bilgi-merkezi/detay/e-ticaret-stopaji">Trendyol, E-Ticaret Stopajı</a></li>
+<li>İade ve desi itirazı: <a href="https://akademi.trendyol.com/satici-bilgi-merkezi/detay/kargo-surecleri-hakkinda-sikca-sorulan-sorular">Trendyol, Kargo Süreçleri SSS</a>. Yanlış ölçülen desiye teslimden sonraki 30 gün içinde itiraz edebilirsin.</li></ul></div></details>
+<p class="foot">Taslak sürüm. Veriler 28 Aralık 2026’da kontrol edildi ve kendiliğinden güncellenmez. Bağımsız bir araçtır, Trendyol’a ait değildir. Son kararı vermeden komisyon oranını satıcı panelinden doğrula.</p>
+</section></main>
+<button type="button" class="dock" id="dock"><span id="dockS"></span><b id="dockP"></b></button>
+<script id="core">
+/* Veri ve hesap. KDV hariç kargo fiyatları; band: [Tablo 1, Tablo 2], sıra: 0–199,99 / 200–349,99 */
+const CHECKED='2026-12-28';
+const K=[
+{"k":"Aksesuar","a":"Altın (İşlenmemiş)","g":"Altın (İşlenmemiş)","r":[9.0,null,null,null,null,null],"m":[]},
+{"k":"Aksesuar","a":"Atkı & Bere & Eldiven","g":"Atkı, Atkı & Bere & Eldiven Set, Bere, Boyunluk, Eldiven, Şal & Fular & Eşarp","r":[21.5,null,null,null,18.1,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Ray-Ban, Slazenger, Superga, Vogue",17.5,null,null,null]]},
+{"k":"Aksesuar","a":"Diğer Aksesuar","g":"Kemer, Saç Aksesuarı, Kravat & Pantolon Askısı, Kol Düğmesi, Şapka","r":[22.5,null,null,null,18.1,4.5],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Ray-Ban, Slazenger, Superga, Vogue",17.5,null,null,null]]},
+{"k":"Aksesuar","a":"Gözlük","g":"Güneş Gözlüğü, Mavi Işık Korumalı Gözlük, İmaj Gözlüğü","r":[21.5,null,null,null,18.4,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Armani Exchange, BURBERRY, Calvin Klein, Carrera, Dolce&Gabbana, Emporio Armani, Gucci, Guess, Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Marc Jacobs, Michael Kors, Miu Miu, Mustang, Oakley, Osse, Persol, Prada, Ray-Ban, Saint Laurent, Slazenger, Superga, Tiffany, Tom Ford, Tommy Hilfiger, Versace, Vogue, Yves Saint Laurent",17.5,null,null,null],["Calvin Klein Jeans, Guess Jeans, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null]]},
+{"k":"Aksesuar","a":"Mücevher","g":"Altın, Gümüş, Pırlanta Takı ve Takı Setleri","r":[21.5,null,null,null,18.2,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Dockers, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Only & Sons, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Ray-Ban, Slazenger, Superga, Vogue",17.5,null,null,null]]},
+{"k":"Aksesuar","a":"Saat","g":"Saat, Saat Kordonu","r":[21.5,null,null,null,18.8,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null],["Citizen, Daniel Wellington, Emporio Armani, Fossil, GC, Havaianas, Joma, Jump, Kappa, Lacoste, Lescon, LETOON, Lotto, Michael Kors, Orient, Ray-Ban, Rosefield, Seiko, Slazenger, Superga, Swarovski, Swatch, TISSOT, Versace, Vogue",17.5,null,null,null]]},
+{"k":"Aksesuar","a":"Takı","g":"Halhal&Ayak Aksesuarları, Bijuteri Bileklik, Çelik Bileklik, Choker, Bijuteri Kolye, Çelik Kolye","r":[22.5,null,null,null,19.8,4.5],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Daniel Klein, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Casio",15.0,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Ray-Ban, Slazenger, Superga, Vogue",17.5,null,null,null]]},
+{"k":"Ayakkabı & Çanta","a":"Ayakkabı","g":"Ayakkabı, Terlik, Diğer Ayakkabı Ürünleri","r":[21.5,null,null,null,18.4,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Benetton, Kinetix, lumberjack, U.S. Polo Assn., United Colors of Benetton",19.5,null,null,null],["Birkenstock, Caterpillar, Crocs, Hammer Jack, Harley Davidson, Pierre Cardin",18.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Slazenger, Superga",17.5,null,null,null],["IGOR, Vicco",20.5,null,null,null]]},
+{"k":"Ayakkabı & Çanta","a":"Çanta","g":"Çanta, Cüzdan, Valiz & Bavul","r":[21.5,null,null,null,18.8,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Benetton, U.S. Polo Assn., United Colors of Benetton",19.5,null,null,null],["Birkenstock, Caterpillar, Crocs, Hammer Jack, Harley Davidson, Pierre Cardin",18.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Slazenger, Superga",17.5,null,null,null],["Kinetix, lumberjack",20.5,null,null,null]]},
+{"k":"Aydınlatma","a":"Ampul, Masa ve Gece Lambası, Armatür, Spot Lamba","g":"Ampul, Masa ve Gece Lambası, Armatür, Spot Lamba","r":[21.0,16.0,16.0,null,17.0,4.2],"m":[]},
+{"k":"Aydınlatma","a":"Avize, Abajur, Aplik, Lambader","g":"Avize, Abajur, Aplik, Lambader","r":[22.0,16.0,16.0,null,16.0,4.4],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Bahçe Dekorasyonu, Bahçe Aydınlatma, Çitler, Gübre, Kuzine ve Sobalar, Saksı, Şömine, Tohumlar, Torf ve Topraklar","r":[20.0,16.0,16.0,null,16.4,4.0],"m":[["Hyundai, Karcher",11.0,8.0,8.0,null]]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Bahçe Küçük El Aletleri","r":[17.0,14.0,14.0,null,13.9,3.4],"m":[["ASSUR, Daflong, Einhell, Hyundai, Karcher, ROBO",11.0,8.0,8.0,null],["Bosch",8.0,null,null,null]]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Bahçe Makineleri, Çim Biçme Makinesi, Çapa Makineleri, Tırpanlar, Zincirli Ağaç Kesme Makinesi","r":[16.0,14.0,14.0,null,13.8,3.2],"m":[["ASSUR, Daflong, Einhell, Hyundai, Karcher, ROBO",11.0,8.0,8.0,null],["Bosch",8.0,null,null,null]]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Bungalov ve Prefabrik Evler","r":[12.0,null,null,null,9.4,2.4],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Havuz Ürünleri","r":[21.0,17.0,17.0,null,17.1,4.2],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Hayvancılık Makineleri","r":[16.0,14.0,14.0,null,13.8,3.2],"m":[["ASSUR, Daflong, Einhell, Hyundai, Karcher, ROBO",11.0,8.0,8.0,null],["Bosch",8.0,null,null,null]]},
+{"k":"Bahçe & Yapı Market","a":"Bahçe","g":"Mangallar ve Aksesuarları","r":[18.0,15.0,15.0,null,15.7,3.6],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Banyo Yapı Malzemeleri","g":"Banyo Aksesuarları","r":[19.0,14.0,14.0,18.0,17.4,3.8],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Banyo Yapı Malzemeleri","g":"Banyo Bataryası, Lavabo Bataryası, Banyo Yapı Malzemeleri, Duş Sistemleri, Eviye, Lavabo, Klozet","r":[18.0,14.0,14.0,null,14.8,3.6],"m":[["ROBO",17.0,12.5,12.5,null]]},
+{"k":"Bahçe & Yapı Market","a":"Banyo Yapı Malzemeleri","g":"Su Arıtma","r":[16.5,9.0,9.0,null,11.8,3.3],"m":[["AURA, Philips",12.0,7.5,7.5,null]]},
+{"k":"Bahçe & Yapı Market","a":"Boya","g":"Boya & Boya Malzemeleri","r":[20.0,16.0,16.0,null,16.5,4.0],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Elektrik & Tesisat Malzemeleri","g":"Elektrik, Güvenlik Ürünleri","r":[20.0,16.0,16.0,null,16.2,4.0],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Elektrikli El Aletleri & El Aletleri","g":"El Aletleri, Elektrikli El Aletleri ve Aksesuarları, Manuel El Aletleri, Akülü Vidalama, Matkaplar, Tilki Kuyruğu","r":[16.5,14.0,14.0,null,14.0,3.3],"m":[["ASSUR, Daflong, Einhell, Hyundai, Karcher, ROBO",11.0,8.0,8.0,null],["Bosch",8.0,null,null,null]]},
+{"k":"Bahçe & Yapı Market","a":"Enerji Sistemleri","g":"Güneş Paneli ve Sistemleri, Jenaratör, Rüzgar Türbini","r":[16.5,14.0,14.0,null,12.8,3.3],"m":[["ASSUR, Daflong, Einhell, Hyundai, Karcher, ROBO",11.0,8.0,8.0,null],["Bosch",8.0,null,null,null]]},
+{"k":"Bahçe & Yapı Market","a":"Hırdavat","g":"Hırdavat ve İnşaat Malzemeleri, Kutu Ambalaj Malzemeleri, Sinek Perdeleri, Yapıştırıcı ve Bantlar, Çelik Para Kasası","r":[20.0,15.0,15.0,null,16.0,4.0],"m":[["Badem10",15.0,11.5,11.5,null]]},
+{"k":"Bahçe & Yapı Market","a":"Hırdavat","g":"İş Ayakkabısı&Çizmesi, İş Güvenliği Elbisesi, İş kıyafeti","r":[21.0,15.0,15.0,null,16.8,4.2],"m":[["Badem10",15.0,11.5,11.5,null],["Class Üniforma",13.0,8.0,8.0,null]]},
+{"k":"Bahçe & Yapı Market","a":"Hırdavat","g":"Isınma & Soğutma Sistemi, Oda Termostatı","r":[15.0,13.0,13.0,null,13.3,3.0],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Hırdavat","g":"Tavan Vantilatörü, Tavan Vantilatörü Aksesuarları, Sanayi Tipi Fanlar","r":[18.0,14.0,14.0,null,15.2,3.6],"m":[]},
+{"k":"Büyük Mobilya","a":"Bahçe & Balkon Mobilyası - Ağır","g":"Armut Koltuk, Bahçe Dolabı, Bahçe Masası, Bahçe Sandalyesi, Banyo Dolabı Seti, Çamaşır Makinesi Dolabı, Çok Amaçlı Dolap, Hazır Mutfak Dolapları, Mutfak Masası, Mutfak Sandalyesi","r":[21.0,14.5,14.5,null,15.3,4.2],"m":[]},
+{"k":"Büyük Mobilya","a":"Bebek & Çocuk Odası Mobilyası - Ağır","g":"Bebek & Çocuk Yatak, Çocuk & Montessori Karyola, Çocuk Çalışma Masası, Çocuk Dolap & Gardırop, Çocuk Komodin & Şifonyer, Oyuncak Dolabı","r":[22.0,14.5,14.5,null,15.4,4.4],"m":[]},
+{"k":"Büyük Mobilya","a":"Çalışma Alanı & Ofis Mobilyaları - Ağır","g":"Çalışma Sandalyesi, Ofis Dolapları, Ofis Koltuk ve Kanepesi, Ofis Masası, Ofis Sehpası, Oyuncu Koltuğu","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Büyük Mobilya","a":"Mutfak & Banyo Mobilyası","g":"Yemek Masası, Yemek Odası Sandalyesi","r":[21.0,14.5,14.5,null,15.3,4.2],"m":[]},
+{"k":"Büyük Mobilya","a":"Takım Mobilyalar","g":"Arabalı Yatak, Bahçe Takımı, Bebek Odası Takımı, Çay Seti Koltuk Takımı, Çocuk & Genç Odası Takımı, Çocuk Odası Takımı, Genç Odası Takımı, Kanepe, Koltuk Takımı, Köşe Takımı, Mutfak Adası, Mutfak Masası Takımı, Ofis Takımı, Ranza, Şark Köşesi, TV Koltuğu, Yatak Odası Takımı, Yemek Odası Takımı","r":[22.0,14.5,14.5,null,14.1,4.4],"m":[]},
+{"k":"Büyük Mobilya","a":"Tamamlayıcı Mobilyalar - Ağır","g":"Berjer, Konsol, Portmanto, TV Sehpa & Ünitesi, Vitrin & Gümüşlük","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Büyük Mobilya","a":"Yatak Odası Mobilyası - Ağır","g":"Baza, Baza Kılıfı, Dolap ve Gardırop, Karyola, Makyaj Masası & Tuvalet Masası, Şifonyer, Yatak, Yatak / Baza Başlığı","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Çocuk","a":"Bebek Banyo & Tuvalet","g":"Bebek Banyo Aksesuarları","r":[19.0,14.0,14.0,18.0,13.5,3.8],"m":[["LANSINOH",10.5,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Banyo & Tuvalet","g":"Bebek Küveti","r":[19.0,14.0,14.0,17.0,14.4,3.8],"m":[["LANSINOH",10.5,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Banyo & Tuvalet","g":"Klozet Adaptörü & Lazımlık","r":[19.0,14.0,14.0,null,13.8,3.8],"m":[["LANSINOH",10.5,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Alıştırma Bardakları","r":[19.0,14.0,14.0,null,14.3,3.8],"m":[["LANSINOH",10.5,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Bebek Hediyelik","r":[19.0,14.0,14.0,null,14.6,3.8],"m":[["LANSINOH",10.5,null,null,null],["Mochi",18.5,10.5,10.5,null],["mordesign",10.0,null,null,null],["OiOi",12.0,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Beslenme Aksesuarı & Mama Seti","r":[19.0,14.0,14.0,17.0,14.6,3.8],"m":[["LANSINOH",10.5,null,null,null],["Mochi",18.5,10.5,10.5,15.5],["mordesign",10.0,null,null,null],["OiOi",12.0,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Biberon Isıtıcı & Sterilizatör, Emzirme Örtüsü, Emzirme Yastığı, Mama Önlüğü","r":[19.0,14.0,14.0,null,14.6,3.8],"m":[["LANSINOH",10.5,null,null,null],["mordesign",10.0,null,null,null],["OiOi",12.0,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Biberon/Emzik","r":[19.0,12.0,12.0,null,13.9,3.8],"m":[["LANSINOH",10.5,null,null,null],["OiOi",12.0,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Emzirme & Saklama Aksesuarları, Mama Isıtıcı ve Hazırlayıcı","r":[19.0,14.0,14.0,null,14.6,3.8],"m":[["LANSINOH",10.5,null,null,null],["Mochi",18.5,10.5,10.5,null],["OiOi",12.0,null,null,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Beslenme/Emzirme","g":"Göğüs Pompaları","r":[19.0,14.0,14.0,null,14.3,3.8],"m":[["LANSINOH",10.5,null,null,null],["Mochi",18.5,10.5,10.5,null],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Bebek Odası ve Tekstili","g":"Diğer Oda Aksesuarları","r":[19.0,14.0,14.0,null,14.3,3.8],"m":[]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"3 Tekerlekli Bebek Arabası","r":[19.0,13.0,13.0,17.0,15.0,3.8],"m":[["BabyHope",11.5,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Ana Kucağı","r":[19.0,13.0,13.0,16.0,15.2,3.8],"m":[["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Arabada Güvenlik, Telsiz&Kamera&Dedektör","r":[17.8,14.0,14.0,16.0,14.1,3.6],"m":[["HAMUR, Lui Baby, Sersitil",17.3,13.5,13.5,14.0],["Philips Avent",10.5,8.0,8.0,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Baston Puset, Bebek Araba, Mama Sandalyesi, Park Yatak / Oyun Parkı","r":[19.0,13.0,13.0,16.0,15.0,3.8],"m":[["mordesign",10.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Bebek Arabası Aksesuar","r":[19.0,14.0,14.0,16.0,15.0,3.8],"m":[["mordesign",10.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Bebek Bakım Çantası","r":[19.0,14.0,14.0,16.0,15.5,3.8],"m":[["HAMUR, Lui Baby, Sersitil",14.0,null,null,null],["mordesign",10.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Bebek Salıncağı & Hoppala","r":[19.0,14.0,14.0,16.0,14.8,3.8],"m":[]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Güvenlik Kapısı","r":[19.0,13.0,13.0,17.0,13.9,3.8],"m":[]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Koruyucu Tekstil, Koruyucu ve Kilit","r":[19.0,14.0,14.0,16.0,15.4,3.8],"m":[["mordesign",18.0,11.5,11.5,null],["WAPPA",14.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Mama Sandalyesi Minderi, Yürüteç","r":[19.0,13.0,13.0,16.0,15.5,3.8],"m":[["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Onarılmış Bebek Arabası & Puset, Onarılmış Oto Koltuğu ve Aksesuarları","r":[19.0,null,null,null,null,null],"m":[]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Oto Koltuğu","r":[19.0,13.0,13.0,16.0,15.7,3.8],"m":[["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Oto Koltuğu Aksesuarları","r":[19.0,14.0,14.0,17.0,15.0,3.8],"m":[["mordesign",10.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Çocuk Gereçleri","g":"Portbebe & Kanguru","r":[19.0,14.0,14.0,17.0,15.2,3.8],"m":[]},
+{"k":"Çocuk","a":"Oyuncak","g":"Ahşap Oyuncaklar","r":[19.0,14.0,14.0,18.0,15.0,3.8],"m":[["FISHER PRICE, LEGO",18.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Akülü Araçlar","r":[19.0,14.0,14.0,null,15.4,3.8],"m":[["BabyHope",11.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Bebek & Aktivite Oyuncakları, Model Bebek","r":[19.0,14.0,14.0,16.0,15.8,3.8],"m":[["Barbie, FISHER PRICE, HOT WHEELS, LEGO",11.5,null,null,null],["ChildGen",12.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Çocuk Kask ve Güvenlik Aksesuarları","r":[15.6,12.0,12.0,null,12.6,3.1],"m":[]},
+{"k":"Çocuk","a":"Oyuncak","g":"Çocuk Puzzle / Yapboz, Diğer Oyuncaklar","r":[19.0,14.0,14.0,16.0,15.2,3.8],"m":[["Barbie, FISHER PRICE, HOT WHEELS, LEGO",13.5,null,null,null],["ChildGen",12.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Çocuk Salıncak","r":[19.0,14.0,14.0,null,15.2,3.8],"m":[]},
+{"k":"Çocuk","a":"Oyuncak","g":"Deniz Malzemeleri, Plaj Oyuncakları, Spor Oyuncakları","r":[19.0,14.0,14.0,18.0,13.9,3.8],"m":[["Barbie, FISHER PRICE",13.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Eğitici Oyuncak","r":[19.0,14.0,14.0,18.0,15.8,3.8],"m":[["Barbie, FISHER PRICE, HOT WHEELS, LEGO",11.5,null,null,null],["ChildGen",12.0,null,null,null],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Figür Oyuncaklar","r":[19.0,14.0,14.0,null,15.0,3.8],"m":[["Barbie, FISHER PRICE, LEGO",13.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Kolluk & Simit","r":[16.5,14.0,14.0,null,13.9,3.3],"m":[["Delta",13.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Kutu Oyunları","r":[19.0,14.0,14.0,16.0,15.2,3.8],"m":[]},
+{"k":"Çocuk","a":"Oyuncak","g":"Lego & Yapı Oyuncakları","r":[19.0,14.0,14.0,18.0,15.8,3.8],"m":[["Barbie, FISHER PRICE, HOT WHEELS, LEGO",8.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Oyuncak Bebek ve Aksesuarları","r":[19.0,14.0,14.0,18.0,13.8,3.8],"m":[["Barbie",11.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Oyuncak Silah & Su Tabancası, Bahçe Oyuncakları, Bebek Oyuncakları (0-2 yaş), Bez Bebek, Et Bebek, Öğretici Oyuncak Setleri, Oyun Hamurları, Peluş Oyuncaklar, Taşıtlar & Kumandalı Oyuncaklar","r":[19.0,14.0,14.0,16.0,15.2,3.8],"m":[["Barbie, FISHER PRICE, HOT WHEELS, LEGO",11.5,null,null,null],["Mochi",18.5,11.5,11.5,15.5],["Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Pedallı Araçlar","r":[19.0,14.0,14.0,18.0,15.4,3.8],"m":[["FISHER PRICE",11.5,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Scooterlar","r":[19.0,12.0,12.0,14.0,13.8,3.8],"m":[["Furkan Toys, Prego",11.0,null,null,null]]},
+{"k":"Çocuk","a":"Oyuncak","g":"Şişme Havuz & Aksesuarları","r":[19.0,14.0,14.0,null,13.5,3.8],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kart & Kupon & Hizmetler","g":"Dijital Kart & Kupon & Hizmetler","r":[10.7,null,null,null,null,null],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kod & Ürünler","g":"Dijital Abonelik, Kargo Hizmeti, Ön Ödemeli Kartlar, Online Eğitim","r":[10.7,null,null,null,null,null],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kod & Ürünler","g":"Dijital Destek Kartları","r":[0.0,null,null,null,null,null],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kod & Ürünler","g":"Dijital Yayın Paketleri (Exxen, S Sport Plus, Bein Connect, D-Smart ...)","r":[18.0,null,null,null,null,null],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kod & Ürünler","g":"E-pin ve Cüzdan Kodu","r":[10.7,8.8,8.8,null,null,null],"m":[]},
+{"k":"Dijital Kod & Ürünler","a":"Dijital Kod & Ürünler","g":"Hediye Kartı","r":[11.0,null,null,null,null,null],"m":[]},
+{"k":"E-Kitap Okuyucu","a":"E-Kitap Okuyucu","g":"E-Kitap Okuyucu","r":[10.0,8.0,8.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Beyaz Eşya & TV","g":"Ankastre, Fırın, Ocak, Davlumbaz, Aspiratör, Mikrodalga Fırın, Mini & Midi Fırın, Su Sebili","r":[15.0,10.5,11.0,14.5,11.4,3.0],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",13.0,8.5,9.5,null]]},
+{"k":"Elektronik","a":"Beyaz Eşya & TV","g":"Beyaz Eşya Yedek Parça","r":[19.0,17.0,17.0,null,16.2,3.8],"m":[]},
+{"k":"Elektronik","a":"Beyaz Eşya & TV","g":"Buzdolabı, Bulaşık Makinesi, Çamaşır Makinesi, Kurutma Makinesi, Derin Dondurucu","r":[12.0,8.0,9.0,11.0,9.1,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",9.0,5.5,6.5,7.5]]},
+{"k":"Elektronik","a":"Beyaz Eşya & TV","g":"Televizyon","r":[9.0,5.5,6.5,null,null,null],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",7.25,4.25,5.5,null]]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Anakart, Harddisk, İşlemci, Bellek (RAM), Ekran Kartı, SSD (Solid State Drive), Bilgisayar Kasası, Power Supply (PSU)","r":[11.0,7.0,7.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Bilgisayar Yedek Parça","r":[16.5,14.0,14.0,null,13.4,3.3],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Dizüstü Bilgisayar, Oyuncu Dizüstü Bilgisayarı","r":[8.0,3.8,4.8,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Lazer Yazıcı, Mürekkep Püskürtmeli Yazıcı, Tanklı Yazıcı, Tarayıcı, Barkod Okuyucu, 3D Yazıcı","r":[12.0,8.5,9.5,null,9.3,2.4],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Masaüstü Bilgisayar, Oyuncu Masaüstü Bilgisayarı, Mini Masaüstü Bilgisayar, All-in-One Monitor PC","r":[9.0,5.5,5.5,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Monitör, Oyuncu Monitörü","r":[8.5,5.5,6.5,null,null,null],"m":[["Apple, BANG & OLUFSEN, Harman Kardon, HyperX, Kingston, logitech, Marshall, META, Rampage, RAZER, Samsung, SanDisk, SteelSeries, Toshiba, WD, Xiaomi",8.0,5.0,6.0,null]]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Optik Sürücü, Ses Kartı, Soğutucu ve Overclock, TV Kartları, Bileşenler Paketi, Server Donanımı, Garanti ve Ek Hizmetler","r":[13.0,10.4,10.4,null,10.7,2.6],"m":[]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Akıllı Aydınlatma Ürünleri","r":[19.5,11.0,12.0,null,14.5,3.9],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.0,8.0,9.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Diğer Süpürgeler, Dikiş Makinesi","r":[15.0,9.25,10.75,null,12.6,3.0],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.75,7.75,9.25,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Dik Süpürge, Torbasız Süpürge","r":[13.5,9.0,10.5,null,11.3,2.7],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",12.0,5.5,7.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Elektrikli Ev Aletleri Yedek Parça ve Aksesuarları","r":[22.5,17.0,17.0,null,19.7,4.5],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",21.0,15.0,15.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Espresso & Cappuccino Makinesi","r":[16.25,8.75,10.25,null,12.6,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",12.0,5.5,7.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Hava Temizleme ve Nemlendirme Cihazları","r":[16.5,10.75,11.75,null,13.1,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.25,9.0,10.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Robot Süpürge","r":[13.25,8.75,10.25,null,11.1,2.7],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",12.25,6.25,9.0,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Ütüler","r":[15.0,9.5,11.0,null,12.6,3.0],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.0,6.5,8.75,null]]},
+{"k":"Elektronik","a":"Elektrikli Ev Aletleri","g":"Yiyecek ve İçecek Hazırlama, Diğer Elektrikli Ev Aletleri","r":[15.5,9.5,11.0,null,12.1,3.1],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.75,7.0,8.75,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Akıllı Bileklik Ekran Koruyucu, Akıllı Bileklik Kordon, Akıllı Saat Ekran Koruyucu, Akıllı Saat Kordon, Kablo Aksesuarları","r":[20.0,18.0,18.0,null,16.3,4.0],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Akıllı Priz, Akıllı Kamera, Akıllı Güvenlik Ürünleri","r":[16.0,10.0,10.0,12.0,12.1,3.2],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,8.0,8.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Akıllı Takip Cihazları","r":[17.5,14.0,14.0,null,12.9,3.5],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",15.5,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Araç İçi Telefon Tutucu, Kablo & Adaptör","r":[19.5,16.0,16.0,null,15.6,3.9],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Bluetooth Hoparlör","r":[14.0,10.0,12.0,null,10.6,2.8],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.5,7.5,7.5,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Kablolu Hoparlör","r":[14.0,12.0,12.0,null,10.6,2.8],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.5,7.5,7.5,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Kamera Lens Koruyucu, Kulaklık Aksesuarları, Kulaklık Kılıfı","r":[28.0,22.0,22.0,null,24.0,5.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Kapak & Kılıf, Ekran Koruyucu Film","r":[30.0,22.5,22.5,25.0,25.7,6.0],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Kartuş, Tonerler, Yazıcı Mürekkepleri, Filamentler, Kartuş Dolum Seti, Diğer Yazıcı Sarf Malzemeleri","r":[15.5,11.5,11.5,null,12.3,3.1],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",13.5,9.5,9.5,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Klavye Mouse Set, Oyuncu Klavye Mouse Set, Çoklu Depolama Ünitesi, Webcam, Güç Kaynağı & UPS, Yayıncı Aksesuarları, Bilgisayar Hoparlörü, Bilgisayar Mikrofonları, Notebook Soğutucu","r":[12.0,9.0,9.0,null,10.0,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Klavye, Mouse, Oyuncu Mouse, Oyuncu Klavyesi, Oyuncu Kulaklık","r":[12.0,6.5,7.5,null,10.0,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",9.5,6.0,7.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Konsol Gamepad & Joystick, PlayStation Aksesuarları, Nintendo Aksesuarları, Xbox Aksesuarları, Mobil Oyun Aksesuarları","r":[13.0,12.0,12.0,null,10.9,2.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.5,7.5,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Monitör Aparatı, Monitör Kabloları, Monitör Aksesuarları","r":[23.0,15.0,15.0,null,17.2,4.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Mousepad","r":[14.0,9.0,9.0,null,11.1,2.8],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"MP Player & Ses Kayıt Cihazı, Alarm Saatli Radyolar, Nostaljik Radyolar, Mikrofon","r":[14.0,12.0,12.0,null,10.6,2.8],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.5,7.5,7.5,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Notebook Çantası","r":[23.0,14.0,14.0,null,18.8,4.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Notebook Standı, Notebook Adaptörleri, Data Kablosu, Notebook Koruyucu","r":[23.0,16.0,16.0,null,18.8,4.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Powerbank","r":[18.0,13.0,13.0,15.0,14.4,3.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.0,10.0,10.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Projeksiyon Perdesi, Projeksiyon Sunum Kumandaları, Projeksiyon Askı Aparatları, Kablosuz Ses&Görüntü Aktarıcı","r":[15.5,11.5,11.5,null,12.3,3.1],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Şarj Adaptörü, Araç Şarj Cihazları, Kablosuz Şarj Cihazları, Şarj Kablosu, Şarj Aletleri","r":[23.0,15.0,15.0,null,18.8,4.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",15.0,9.0,9.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Selfie Çubuğu, TV Ekran Temizleme Ürünleri, Telefon Bataryası, Telefon Ekranı, Telefon Kamerası, Telefon Kasası, Telefon Tuş Takımı","r":[29.0,22.5,22.5,null,23.2,5.8],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Ses Kabloları, Scart Kablolar, Güç Kablosu, Network Kablosu, Hoparlör Ayakları & Askıları","r":[19.0,15.0,15.0,null,15.5,3.8],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Stereo Amfiler, Receiver Amfiler, Sinema Sistemi, Ev Tipi Subwoofer, Portatif Sistemler","r":[19.0,10.0,10.0,null,14.5,3.8],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.0,null,null,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Tablet Kılıfı, Tablet Standı, Tablet Kalemi, Tablet Ekran Koruyucuları","r":[23.0,15.5,15.5,null,18.0,4.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Taşınabilir Hard Disk, Taşınabilir SSD","r":[11.5,7.5,7.5,null,9.2,2.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",8.0,5.0,5.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"TV Ekran Koruyucular, TV Askı Aparatları","r":[20.0,14.0,14.0,null,16.3,4.0],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"USB, Hafıza Kartı","r":[12.0,9.0,9.0,null,10.0,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Uydu Yön Bulucular, Uydu Santrali, Çanak Antenler, Uydu Konnektörleri, Lnbler, Switchler, Uydu Bölücüler, Uzaktan Kumandalar, HDMI Kablo, Dönüştürücüler, Uzatıcı & Çoklayıcılar, Çevirici Dönüştürücü, USB Hub Çoklayıcılar, Ses Kablosu Dönüştürücüleri","r":[20.0,13.0,13.0,null,17.2,4.0],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Veri Depolama Aksesuarları, Hard Disk Kutuları, Yazılabilir CD, Yazılabilir DVD","r":[23.0,16.0,16.0,null,18.8,4.6],"m":[]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Wireless Adaptör, Routerlar, Menzil Genişletici, Network Aksesuarları, Access Point, VDSL Modemler, ADSL Modemler, Elektronik Devre Elemanları, Ağ Modem Switchleri, 4G Taşınabilir Modem, Powerline Ürünleri, 4G Modem & Router","r":[12.0,9.0,9.0,null,9.1,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Elektronik Aksesuarlar","g":"Yazılım Ürünleri","r":[12.0,10.0,10.0,null,10.0,2.4],"m":[]},
+{"k":"Elektronik","a":"Foto & Kamera","g":"Dijital Fotoğraf Makinesi, SLR Fotoğraf Makinesi, Video Kamera, Aynasız Kompakt SLR Makinesi","r":[12.0,8.0,8.0,null,9.8,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",11.0,null,null,null]]},
+{"k":"Elektronik","a":"Foto & Kamera","g":"Foto & Kamera Aksesuarları, Foto & Kamera Lensleri, Vlog Kitleri","r":[13.0,9.0,9.0,null,10.7,2.6],"m":[]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Akıllı Bileklik","r":[16.5,11.5,13.5,null,14.2,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,6.0,7.0,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Akıllı Çocuk Saati","r":[16.5,11.5,13.5,null,14.2,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Akıllı Saatler","r":[16.5,11.5,13.0,null,13.5,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",9.5,5.5,6.0,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Kulak İçi Kablolu Kulaklık, Kulak Üstü Kablolu Kulaklık, Boyun Bantlı Bluetooth kulaklık","r":[18.0,12.0,12.0,null,13.1,3.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",13.5,8.5,8.5,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Kulak içi TWS Bluetooth Kulaklık, Kulak üstü Bluetooth kulaklık","r":[16.0,10.5,11.0,null,12.7,3.2],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",13.5,6.5,7.5,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Sanal Gerçeklik Gözlüğü","r":[16.5,13.0,13.0,null,14.2,3.3],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",11.0,9.0,9.0,null]]},
+{"k":"Elektronik","a":"Giyilebilir Teknoloji & Kulaklıklar","g":"Yenilenmiş Akıllı Saat, Yenilenmiş Akıllı Çocuk Saati","r":[15.0,7.5,7.5,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"DVR Kayıt Cihazı, DVD & Blu - Ray Oynatıcı","r":[17.0,15.0,15.0,null,13.0,3.4],"m":[]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"Ev Sinema Hoparlörü","r":[20.0,10.0,10.0,null,15.3,4.0],"m":[]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"Media Player","r":[16.0,10.0,10.0,null,12.2,3.2],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,7.0,7.0,null]]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"Projeksiyon Cihazı, Soundbar, Projeksiyon Sistemleri","r":[13.5,9.5,10.5,null,10.7,2.7],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",12.0,9.0,9.5,null]]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"TV Yedek Parça","r":[21.0,15.0,15.0,null,16.3,4.2],"m":[]},
+{"k":"Elektronik","a":"Görüntü & Ses Sistemleri","g":"Uydu Alıcı","r":[19.0,15.0,15.0,null,14.5,3.8],"m":[]},
+{"k":"Elektronik","a":"Kişisel Bakım Aletleri","g":"Epilatör","r":[18.6,10.1,11.1,null,14.5,3.7],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",15.0,7.5,9.0,null]]},
+{"k":"Elektronik","a":"Kişisel Bakım Aletleri","g":"IPL Lazer Epilasyon Aletleri","r":[18.1,9.3,9.8,null,14.3,3.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",14.0,6.0,7.5,null]]},
+{"k":"Elektronik","a":"Kişisel Bakım Aletleri","g":"Kişisel Bakım Yedek Parça","r":[19.5,16.5,16.5,null,14.9,3.9],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",19.0,16.0,16.0,null]]},
+{"k":"Elektronik","a":"Kişisel Bakım Aletleri","g":"Saç Şekillendiriciler, Tartı","r":[19.0,12.0,12.0,null,14.3,3.8],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",17.0,9.5,9.5,null]]},
+{"k":"Elektronik","a":"Kişisel Bakım Aletleri","g":"Tıraş Makinesi","r":[18.6,10.1,11.1,null,14.5,3.7],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",15.0,7.0,8.5,null]]},
+{"k":"Elektronik","a":"Klima & Isıtıcı","g":"Klima","r":[10.0,6.5,7.5,8.5,null,null],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",7.5,4.5,5.5,6.5]]},
+{"k":"Elektronik","a":"Klima & Isıtıcı","g":"Kombi","r":[12.0,9.0,9.0,null,9.1,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.0,8.0,8.0,null]]},
+{"k":"Elektronik","a":"Klima & Isıtıcı","g":"Portatif Soğutucu, Isıtıcılar, Hava Perdeleri, Şofbenler, Termosifonlar","r":[15.0,11.0,12.0,null,11.9,3.0],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",13.0,8.0,9.0,null]]},
+{"k":"Elektronik","a":"Klima & Isıtıcı","g":"Vantilatörler","r":[13.0,8.5,9.5,null,9.6,2.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",11.7,7.0,8.0,null]]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"Diğer Oyun Konsolları","r":[12.0,10.0,11.0,null,9.3,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",11.0,9.0,10.0,null]]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"Dijital Oyun","r":[11.5,10.5,10.5,null,null,null],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, HOMEND, Hoover, HP, Huawei, JBL, Kaira, Karaca, Karcher, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Regal, Remington, RİOMİ, Roborock, Samsung, Siemens, Sinbo, Sony, Sunny, Techwood, TEFAL, Vestel, Windsor, Xiaomi, Zeiron",11.0,9.0,9.0,null]]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"Nintendo Oyunları, PS2 Oyunları, PS3 Oyunları, PS4 Oyunları, PS5 Oyunları, Xbox Oyunları, Bilgisayar Oyunları, PSP & Vita Oyunları, İkinci El, Yenilenmiş, Teşhir - Konsol Oyunları","r":[12.0,11.0,11.0,null,9.3,2.4],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",11.0,10.0,10.0,null]]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"Playstation 3, İkinci El, Yenilenmiş, Teşhir - Oyun Konsolları","r":[17.5,17.25,17.25,null,14.0,3.5],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",17.0,16.0,16.0,null]]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"Playstation 5, Playstation 4, Xbox Konsolları, Nintendo Konsolları","r":[8.0,5.5,6.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Oyun & Oyun Konsolları","g":"PSP & Vita Konsolları","r":[18.0,10.5,10.5,null,14.8,3.6],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, Casper, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, Powertec, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",10.5,9.5,9.5,null]]},
+{"k":"Elektronik","a":"Tablet Grubu","g":"Çocuk Çizim Tableti","r":[19.0,15.0,15.0,null,15.1,3.8],"m":[]},
+{"k":"Elektronik","a":"Tablet Grubu","g":"Grafik Tablet","r":[18.0,8.0,8.0,null,14.3,3.6],"m":[]},
+{"k":"Elektronik","a":"Tablet Grubu","g":"Tablet","r":[8.5,5.5,6.5,null,null,null],"m":[["Apple, BANG & OLUFSEN, Harman Kardon, HyperX, Kingston, logitech, Marshall, META, Rampage, RAZER, Samsung, SanDisk, SteelSeries, Toshiba, WD, Xiaomi",7.5,4.5,5.5,null]]},
+{"k":"Elektronik","a":"Telefon","g":"Android Cep Telefonları","r":[7.0,4.0,5.0,null,null,null],"m":[["ACER, Airfel, Altus, Apple, Aprilla, Arçelik, Arzum, ASUS, BANG & OLUFSEN, Baymak, Beko, Bosch, Braun, CASPER, Cookplus, Daewoo, Daikin, Dell, Dreame, DYSON, Eca, Emsan, Fakir, Fantom, GOLDMASTER, Grundig, Haier, Harman Kardon, HOMEND, Hoover, HP, Huawei, HyperX, JBL, Kaira, Karaca, Karcher, Kingston, Kiwi, KORKMAZ, KUMTEL, LENOVO, LG, logitech, Marshall, META, MICROSOFT, MONSTER, MSI, Nespresso, ONVO, Philips, pirantech, POWERTEC, Profilo, Rampage, RAZER, Regal, Remington, RİOMİ, Roborock, Samsung, SanDisk, Siemens, Sinbo, Sony, SteelSeries, Sunny, TCL, Techwood, TEFAL, Toshiba, Vestel, WD, Windsor, Xiaomi, Zeiron",6.8,3.5,4.2,null]]},
+{"k":"Elektronik","a":"Telefon","g":"IOS Cep Telefonları","r":[7.0,3.5,4.2,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Telefon","g":"İthalatçı Garantili Telefonlar","r":[9.5,8.5,8.5,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Telefon","g":"Telsiz/Masaüstü Telefonları","r":[18.5,12.5,12.5,null,15.3,3.7],"m":[]},
+{"k":"Elektronik","a":"Telefon","g":"Tuşlu Cep Telefonu","r":[11.5,7.5,9.5,null,9.2,2.3],"m":[]},
+{"k":"Elektronik","a":"Telefon","g":"Yenilenmiş Cep Telefonu","r":[9.0,6.0,6.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Yenilenmiş Bilgisayar Grubu","g":"Yenilenmiş Dizüstü Bilgisayar, Yenilenmiş Oyuncu Dizüstü Bilgisayarı","r":[9.5,6.0,6.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Yenilenmiş Bilgisayar Grubu","g":"Yenilenmiş Masaüstü Bilgisayar, Yenilenmiş Oyuncu Masaüstü Bilgisayarı, Yenilenmiş Mini Masaüstü Bilgisayar, Yenilenmiş All-in-One Monitor PC","r":[9.5,8.0,8.0,null,null,null],"m":[]},
+{"k":"Elektronik","a":"Yenilenmiş Tablet Grubu","g":"Yenilenmiş Tablet","r":[9.5,6.0,6.0,null,null,null],"m":[]},
+{"k":"Ev","a":"Banyo","g":"Banyo Tekstili","r":[21.0,16.5,16.5,null,16.8,4.2],"m":[["Fissler, KORKMAZ, Kütahya Porselen",14.0,null,null,null]]},
+{"k":"Ev","a":"Banyo Aynası","g":"Banyo Aynası","r":[21.0,16.5,16.5,null,17.3,4.2],"m":[]},
+{"k":"Ev","a":"Ev Dekorasyon","g":"Dekoratif Kutu, Kapı Süsü, Kitap Tutucu, Magnet, Masa Saati, Vazo, Çerçeve, Paravan","r":[21.0,16.5,16.5,null,16.0,4.2],"m":[]},
+{"k":"Ev","a":"Ev Dekorasyon","g":"Dekoratif Tabak & Kase","r":[21.0,15.5,15.5,null,16.0,4.2],"m":[]},
+{"k":"Ev","a":"Ev Dekorasyon","g":"Sanat Eseri","r":[11.5,null,null,null,8.7,2.3],"m":[]},
+{"k":"Ev","a":"Ev Dekorasyon","g":"Tablo, Kırlent & Kırlent Kılıfı, Duvar Saati, Biblo, Ayna","r":[21.0,16.5,16.5,null,17.8,4.2],"m":[]},
+{"k":"Ev","a":"Ev Gereçleri","g":"Buzdolabı Düzenleyici","r":[21.0,16.5,16.5,null,17.7,4.2],"m":[]},
+{"k":"Ev","a":"Ev Gereçleri","g":"Çamaşır Gereçleri","r":[21.0,17.5,17.5,null,18.5,4.2],"m":[]},
+{"k":"Ev","a":"Ev Gereçleri","g":"Ev Gereçleri","r":[21.0,17.5,17.5,null,17.7,4.2],"m":[]},
+{"k":"Ev","a":"Ev Tekstili","g":"Yatak Odası Tekstili, Bebek & Çocuk Ev Tekstili, Salon Tekstili, Mutfak Tekstili","r":[21.0,16.5,16.5,null,17.1,4.2],"m":[["Fissler, KORKMAZ, Kütahya Porselen",14.0,null,null,null]]},
+{"k":"Ev","a":"Halı/Kilim/Paspas","g":"Halı, Kilim, Paspas, Seccade, Banyo Paspası","r":[22.0,16.5,16.5,null,17.6,4.4],"m":[]},
+{"k":"Ev","a":"Perde","g":"Perde, Cibinlik, Perde Aksesuarları","r":[21.0,16.5,16.5,null,16.6,4.2],"m":[]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Endüstriyel Mutfak Ekipmanları","r":[19.0,15.5,15.5,null,15.0,3.8],"m":[["Fissler, KORKMAZ, Kütahya Porselen",14.0,null,null,null]]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Mutfak Gereçleri","r":[21.0,16.5,16.5,null,17.5,4.2],"m":[["Fissler, KORKMAZ, Kütahya Porselen",14.0,null,null,null]]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Pişirme-Hazırlama","r":[18.0,14.0,14.0,null,14.9,3.6],"m":[["Fissler, KORKMAZ, Kütahya Porselen",12.0,null,null,null]]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Sofra Grubu","r":[21.0,15.5,15.5,null,16.9,4.2],"m":[["Fissler, KORKMAZ, Kütahya Porselen",14.0,null,null,null]]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Termos","r":[16.0,12.5,12.5,null,12.8,3.2],"m":[["Karaca",10.0,9.36,null,null],["Stanley",10.0,null,null,null]]},
+{"k":"Giyim","a":"Giyim","g":"Spor Giyim","r":[21.5,null,null,null,17.1,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Decathlon, Diesel, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Pierre Cardin, Slazenger, Superga",17.5,null,null,null]]},
+{"k":"Giyim","a":"Giyim","g":"Üst Giyim, Alt Giyim, Çocuk, İç Giyim, Dış Giyim, Mayo","r":[21.5,null,null,null,16.7,4.3],"m":[["adidas, ALL TERRAIN GEAR -x- Wrangler, Asics, Brooks, Champion, Colin's, Columbia, converse, Decathlon, Diesel, Dockers, Helly Hansen, hoka, hummel, Jack & Jones, Jack Wolfskin, Lee, Lee Cooper, Levi's, Loft, Ltb, Mavi, Merrell, MOON BOOT, New Balance, Nike, On Running, Only & Sons, Puma, Quiksilver, Reebok, Riders by Lee, Salomon, SKECHERS, THE NORTH FACE, Timberland, UGG, Under Armour, Vans, WRANGLER",15.5,null,null,null],["Calvin Klein, Calvin Klein Jeans, Guess, Guess Jeans, Tommy Hilfiger, Tommy Jeans",16.5,null,null,null],["Havaianas, Joma, Jump, Kappa, Lescon, LETOON, Lotto, Pierre Cardin, Slazenger, Superga",17.5,null,null,null]]},
+{"k":"Hobi & Eğlence","a":"Çakmaklar","g":"Çakmaklar","r":[20.5,16.5,16.5,null,16.4,4.1],"m":[]},
+{"k":"Hobi & Eğlence","a":"Drone","g":"Drone","r":[12.0,10.0,10.0,null,10.2,2.4],"m":[]},
+{"k":"Hobi & Eğlence","a":"Drone Aksesuarı","g":"Drone Aksesuarı","r":[18.5,16.0,16.0,null,14.7,3.7],"m":[]},
+{"k":"Hobi & Eğlence","a":"Film","g":"Film","r":[11.0,10.0,10.0,null,null,null],"m":[]},
+{"k":"Hobi & Eğlence","a":"Hobi Malzemeleri","g":"Hobi Malzemeleri","r":[20.5,16.5,16.5,null,17.1,4.1],"m":[]},
+{"k":"Hobi & Eğlence","a":"Müzik Alet ve Ekipmanları, Müzik Albümü","g":"Diğer Müzik Alet ve Ekipmanları, Müzik Albümü","r":[15.0,12.0,12.0,null,11.4,3.0],"m":[]},
+{"k":"Hobi & Eğlence","a":"Müzik Alet ve Ekipmanları, Müzik Albümü","g":"Gitar, Piyano, Plak, Org, Keman, DJ Urunleri, Mikrofon ve Aksesuarlar, Bağlama, Kayıt Teknolojileri, Amfi, Bateri, Stüdyo Kulaklık, Klarnet, Plak","r":[15.0,12.0,12.0,null,12.1,3.0],"m":[]},
+{"k":"Hobi & Eğlence","a":"Parti ve Yılbaşı Ürünleri","g":"Led Işık, Düğün & Kına & Nikah, Diğer Parti Ürünleri","r":[20.5,16.5,16.5,null,17.8,4.1],"m":[]},
+{"k":"Hobi & Eğlence","a":"Parti ve Yılbaşı Ürünleri","g":"Yılbaşı Ağacı, Yılbaşı Süsleri, Diğer Yılbaşı Ürünleri","r":[19.0,12.0,15.0,null,16.5,3.8],"m":[]},
+{"k":"Hobi & Eğlence","a":"Pikap & Gramofon","g":"Pikap & Gramofon","r":[15.0,12.0,12.0,null,11.0,3.0],"m":[]},
+{"k":"Hobi & Eğlence","a":"RC Araç ve Aksesuarlar","g":"RC Araç ve Aksesuarlar","r":[19.0,15.0,15.0,null,13.9,3.8],"m":[]},
+{"k":"Hobi & Eğlence","a":"Yetişkin Hobi ve Oyun","g":"Diğer Yetişkin Hobi ve Oyun","r":[20.0,16.0,16.0,null,15.1,4.0],"m":[]},
+{"k":"Hobi & Eğlence","a":"Yetişkin Hobi ve Oyun","g":"Hediyelik Ürün, Oyun Grupları","r":[20.0,16.0,16.0,null,15.5,4.0],"m":[]},
+{"k":"Kitap","a":"E-Kitap","g":"E-Kitap Akseuarları","r":[10.0,8.0,8.0,null,null,null],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Aktivite Eğitici Kitaplar","r":[15.5,10.75,10.75,13.5,12.5,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Çizgi Roman, Dergi ve Gazete","r":[15.5,10.75,10.75,13.5,12.5,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Çocuk ve Ebeveyn Kitapları","r":[15.5,10.75,10.75,13.5,12.5,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Diğer Kitaplar","r":[15.5,10.75,10.75,13.5,13.7,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Din Kitabı","r":[15.5,10.75,10.75,13.5,12.7,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Eğitim Kitapları","r":[15.5,10.75,10.75,13.5,12.7,3.1],"m":[]},
+{"k":"Kitap","a":"Kitap","g":"Roman, Kişisel Gelişim Kitapları","r":[15.5,10.75,10.75,13.5,12.1,3.1],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Boya Malzemeleri, Sanatsal Malzemeler, Sanatsal Kağıtlar & Kalemler","g":"Akrilik Boya, Sanatsal Kağıtlar & Kalemler, Tuval, Boya Malzemeleri","r":[18.0,15.0,15.0,null,14.7,3.6],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Dosyalama / Arşivleme, Ofis Sarf Tüketim Malzemeleri, Diğer Kırtasiye Malzemeleri","g":"Ofis Aksesuarı","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Dosyalama / Arşivleme, Ofis Sarf Tüketim Malzemeleri, Diğer Kırtasiye Malzemeleri","g":"Suluk & Matara","r":[17.0,12.0,12.0,null,13.5,3.4],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Dosyalama / Arşivleme, Ofis Sarf Tüketim Malzemeleri, Diğer Kırtasiye Malzemeleri","g":"Yazı Tahtası, Etiketler, Bant & Bant Makinesi, Hesap Makinesi, Dosyalar, Klasörler, Kırtasiye Seti, Diğer Kırtasiye Malzemeleri, Keçeli Kalemler, Fosforlu Kalemler, Uçlu Kalem, Kurşun Kalemler, Tükenmez Kalemler, Teknik Çizim Kalemi, Diğer Kalemler","r":[19.0,16.0,16.0,null,16.5,3.8],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Fotokopi ve Baskı Kağıtları","g":"Fotokopi ve Baskı Kağıtları","r":[9.0,5.5,5.5,null,null,null],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Kırtasiye Kağıt Ürünleri","g":"Defterler, Ajanda","r":[18.0,13.0,13.0,null,13.9,3.6],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Kırtasiye Kağıt Ürünleri","g":"Diğer Kırtasiye Kağıt Ürünleri","r":[19.0,16.0,16.0,null,14.8,3.8],"m":[]},
+{"k":"Kırtasiye & Ofis Malzemeleri","a":"Ofis Teknolojileri","g":"Ofis Makinesi ve Yazarkasa, Piller & Şarj Cihazları","r":[15.0,11.0,11.0,null,11.6,3.0],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Ağda ve Epilasyon","r":[19.0,17.5,17.5,18.0,14.8,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Ağız Bakım","r":[19.0,17.0,17.0,null,15.1,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Banyo & Duş Ürünleri, Kolonya, Ayak Bakımı, El & Tırnak Bakımı, Vücut Spreyi","r":[19.0,17.0,17.0,18.0,15.9,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Diş Macunu","r":[19.0,17.0,17.0,18.0,15.1,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Günlük Ped, Hijyenik Ped","r":[19.0,17.0,17.0,null,16.3,3.8],"m":[["Kotex, Molped, Orkid, Sleepy",13.5,null,null,null]]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Islak Tıraş","r":[19.0,17.5,17.5,null,14.8,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Kadın Hijyen","r":[19.0,17.0,17.0,18.0,16.3,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Saç Bakım","r":[19.0,17.0,17.0,null,15.9,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Şarj Edebilir Diş Fırçası/Pilli Diş Fırçası ve Başlıkları, Ağız Duşu","r":[17.0,13.0,13.0,15.0,12.5,3.4],"m":[["Oral-B",9.5,null,null,null]]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kişisel Bakım","g":"Tıraş Bıçağı","r":[19.0,17.5,17.5,18.0,14.8,3.8],"m":[["Gillette, Gillette Venus",10.5,null,null,null]]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kozmetik","g":"Cilt Bakım","r":[19.0,16.5,16.5,null,15.4,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kozmetik","g":"Makyaj","r":[19.0,17.0,17.0,null,14.4,3.8],"m":[]},
+{"k":"Kozmetik & Kişisel Bakım","a":"Kozmetik","g":"Parfüm ve Deodorant","r":[19.0,16.5,16.5,null,14.3,3.8],"m":[]},
+{"k":"Küçük Mobilya","a":"Askılık, Banyo Askısı","g":"Askılık, Banyo Askısı","r":[21.0,14.5,14.5,null,17.3,4.2],"m":[]},
+{"k":"Küçük Mobilya","a":"Bahçe & Balkon Mobilyası - Hafif","g":"Bahçe Koruma Örtüsü, Bahçe Minderi, Saksılık, Salıncak & Hamak, Şemsiye & Tente, Şezlong","r":[21.0,14.5,14.5,null,15.1,4.2],"m":[]},
+{"k":"Küçük Mobilya","a":"Banyo Rafları, Duvar Rafı, Mutfak Rafı","g":"Banyo Rafları, Duvar Rafı, Mutfak Rafı","r":[20.0,14.5,14.5,null,14.6,4.0],"m":[]},
+{"k":"Küçük Mobilya","a":"Bebek & Çocuk Odası Mobilyası - Hafif","g":"Bebek Odası Sandalye & Koltuk, Beşik, Çocuk & Montessori Kitaplık, Çocuk Çalışma Sandalyesi, Oyun & Aktivite Masası, Öğrenme Kulesi","r":[22.0,14.5,14.5,null,15.4,4.4],"m":[]},
+{"k":"Küçük Mobilya","a":"Çalışma Alanı & Ofis Mobilyaları - Hafif","g":"Çalışma Masası, Ergonomi Ürünü, Keson, Kitaplık, Laptop Sehpası, Oyuncu Masası","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Küçük Mobilya","a":"Tamamlayıcı Mobilyalar - Hafif","g":"Ayakkabılık, Dergilik & Gazetelik, Dresuar, Orta Sehpa, Puf & Bench, Şaraplık & Servis Arabası, Tabure, Yan Sehpa, Zigon","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Küçük Mobilya","a":"Yatak Odası Mobilyası - Hafif","g":"Bez Dolap, Komodin, Sandık, Takı ve Aksesuar Dolapları, Yatak Pedi & Şiltesi","r":[22.0,14.5,14.5,null,16.1,4.4],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Akü ve Akü Takviye Kabloları","g":"Akü ve Akü Takviye Kabloları","r":[14.0,12.0,12.0,null,11.8,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Elektrikli Motosiklet","g":"Benzinli Motosiklet","r":[9.0,7.5,7.5,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Elektrikli Motosiklet","g":"Elektrikli Motosiklet","r":[9.0,7.5,7.5,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Jantlar& Jant Kapakları","g":"Jant, Jant Kapakları","r":[16.5,13.0,13.0,null,13.9,3.3],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Karavan","g":"Karavan Ekipman","r":[15.5,null,null,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motor Bakım Ürünleri","g":"Motor Bakım Ürünleri","r":[14.0,11.0,11.0,null,11.7,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Aksesuarları, Motosiklet Koruma Ekipmanları, Motosiklet Bakım, Motosiklet Ekipmanları, Motosiklet Giyim","g":"Motosiklet Aksesuarları, Motosiklet Koruma Ekipmanları, Motosiklet Bakım, Motosiklet Ekipmanları, Motosiklet Giyim","r":[14.0,12.0,12.0,null,11.3,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Aksesuarları, Motosiklet Koruma Ekipmanları, Motosiklet Bakım, Motosiklet Ekipmanları, Motosiklet Giyim","g":"Motosiklet Eldiveni ve Montu","r":[14.0,12.0,12.0,null,11.3,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Çanta ve Kasklar","g":"Motorcu Sırt Çantaları","r":[14.0,11.0,11.0,null,11.7,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Çanta ve Kasklar","g":"Motosiklet Çantası","r":[14.0,11.5,11.5,null,12.3,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Çanta ve Kasklar","g":"Motosiklet Kaskı ve Intercom","r":[15.5,11.5,11.5,null,13.6,3.1],"m":[["LS2",12.5,9.5,9.5,null]]},
+{"k":"Otomobil & Motosiklet","a":"Motosiklet Yedek Parça","g":"Motosiklet Yedek Parça","r":[15.0,14.0,14.0,null,12.3,3.0],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Arma Sticker & Fosfor Şerit","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Elektrikli Araç Şarj İstasyonu","r":[12.0,10.0,10.0,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Elektrikli Araç Şarj İstasyonu Aksesuarları","r":[12.0,10.0,10.0,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Aksesuar","r":[16.5,12.0,12.0,null,14.5,3.3],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Anahtarlık","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Cam Filmi","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Güneşlik Perde","r":[15.0,12.0,12.0,null,13.2,3.0],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Kokusu","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Koltuk Kılıfı","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Oto Paspas","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Otomobil ve Motosiklet Branda","r":[13.5,11.0,11.0,null,12.7,2.7],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Otomobil ve Motosiklet Egzoz","r":[17.0,15.0,15.0,null,15.0,3.4],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Rüzgarlık","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Torpido Aksesuar","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Aksesuar","g":"Trafik & İlk Yardım Seti","r":[15.5,12.0,12.0,null,13.6,3.1],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Bakım / Temizlik Ürünleri, Lastik Bakım Ürünleri","g":"Oto Bakım / Temizlik Ürünleri, Lastik Bakım Ürünleri","r":[16.5,12.0,12.0,null,13.4,3.3],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto Ses Görüntü Sistemleri","g":"Oto Ses Görüntü Sistemleri","r":[14.0,11.5,11.5,null,11.2,2.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto ve Motosiklet Lastikleri","g":"Motosiklet Lastikleri","r":[10.0,8.0,8.0,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Oto ve Motosiklet Lastikleri","g":"Oto Lastikleri","r":[10.0,8.0,8.0,null,null,null],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Otomobil Yedek Parça & Oto Krom Aksesuar","g":"Oto Ampul & Oto Far","r":[19.0,14.0,14.0,17.0,15.5,3.8],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Otomobil Yedek Parça & Oto Krom Aksesuar","g":"Oto Krom Aksesuar","r":[18.0,17.0,17.0,null,14.7,3.6],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Otomobil Yedek Parça & Oto Krom Aksesuar","g":"Oto Plakalık","r":[18.0,17.0,17.0,null,14.7,3.6],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Otomobil Yedek Parça & Oto Krom Aksesuar","g":"Otomobil Yedek Parça & Oto Krom Aksesuar","r":[21.0,17.0,17.0,null,17.1,4.2],"m":[]},
+{"k":"Otomobil & Motosiklet","a":"Yağ ve Motor Katkıları","g":"Yağ ve Motor Katkıları, Yakıt Tasarruf Ürünleri","r":[14.0,11.0,11.0,null,12.1,2.8],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Aksiyon Kamera Aksesuarları","r":[12.0,10.0,10.0,null,10.9,2.4],"m":[["DJI",11.5,7.5,7.5,null]]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Aksiyon Kameraları","r":[12.0,10.0,10.0,null,10.2,2.4],"m":[["DJI",9.0,7.5,7.5,null]]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Avcılık & Balıkçılık","r":[17.0,15.5,15.5,null,13.8,3.4],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Çadır","r":[15.5,11.5,11.5,null,12.4,3.1],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Diğer Outdoor Ekipman ve Aksesuarları","r":[16.5,12.5,12.5,null,13.2,3.3],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Dürbün, Teleskop, GPS Cihazları, Lazerler","r":[15.4,13.95,13.95,null,13.0,3.1],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Kamp Masa&Sandalye Seti, Kamp Sandalyesi, Kamp Masası","r":[15.5,11.5,11.5,null,13.4,3.1],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Kamp Matarası, Mug, Suluk","r":[17.0,13.0,13.0,null,12.9,3.4],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Kamp Mutfağı, Soğutucu - Buzluk, Diğer Kamp Ürünleri","r":[16.5,14.0,14.0,null,13.2,3.3],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Şişme Yataklar - Koltuklar","r":[16.0,12.5,12.5,null,12.8,3.2],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Tekne & Yat Ekipmanları","r":[12.0,11.0,11.0,null,10.0,2.4],"m":[]},
+{"k":"Spor","a":"Outdoor Ekipmanları","g":"Tekne Motorları","r":[11.2,8.4,8.4,null,8.9,2.2],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Ağırlık Ekipmanları","r":[15.0,11.0,11.0,null,13.1,3.0],"m":[["Delta",10.0,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Bisiklet Aksesuarları, Elektrikli Scooter Aksesuarları, Elektrikli Bisiklet Aksesuarları, Kaykay Aksesuarları","r":[12.0,9.5,9.5,null,10.3,2.4],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Bisikletler","r":[13.0,10.0,10.0,null,11.1,2.6],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Branş Sporları","r":[15.5,12.5,12.5,null,13.4,3.1],"m":[["Delta",12.5,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Dambıl ve Ağırlık Plakaları, Barfiks ve Şınav Barları","r":[14.0,10.0,10.0,null,12.2,2.8],"m":[["Delta",10.0,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Diğer Spor Aksesuarları","r":[15.5,12.5,12.5,null,13.4,3.1],"m":[["Delta",12.5,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Elektrikli Bisiklet, Hoverboard","r":[13.0,9.65,9.65,null,10.8,2.6],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Elektrikli Scooter","r":[13.0,10.6,10.6,null,10.8,2.6],"m":[["ONVO",9.65,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Havuz","r":[12.5,8.5,8.5,null,10.7,2.5],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Kano","r":[13.0,11.0,11.0,null,11.1,2.6],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Kondisyon Bisikletleri","r":[13.0,9.3,9.3,null,11.6,2.6],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Kondisyon Küreği, Çalışma İstasyonları, Mekik Aleti, Mekik Sehpası","r":[14.0,10.5,10.5,null,12.4,2.8],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Koşu Bantları","r":[13.0,9.75,9.75,null,11.5,2.6],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Paten, Buz Pateni, Kaykay","r":[14.0,11.5,11.5,null,11.4,2.8],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Pilates & Yoga","r":[15.5,11.0,11.0,null,13.1,3.1],"m":[["Delta",11.0,null,null,null]]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Şişme Bot","r":[10.5,9.5,9.5,null,null,null],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Snowboard, Kızak, Kayak Takımı, Kış Sporları","r":[16.5,14.5,14.5,null,13.5,3.3],"m":[]},
+{"k":"Spor","a":"Spor Ekipmanları","g":"Yüzme Malzemeleri, Yüzücü Aksesuarları, Dalış Aksesuarları","r":[15.5,13.5,13.5,null,13.9,3.1],"m":[["Delta",13.0,null,null,null]]},
+{"k":"Süpermarket","a":"Anne Bakım","g":"Göğüs Ucu Kremi, Vücut Kremleri, Göğüs Pedleri / Koruyucular","r":[20.0,18.0,18.0,null,15.3,4.0],"m":[]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Bakım Örtüsü","r":[20.0,18.0,18.0,null,15.7,4.0],"m":[["Mustela",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Bakım Seti","r":[20.0,18.0,18.0,19.0,16.1,4.0],"m":[["Mustela",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Bakım ve Kozmetik, Bebek Sağlık Ürünleri, Diğer Bebek Bakım Ürünleri","r":[20.0,18.0,18.0,null,16.1,4.0],"m":[["Mustela",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Bezi","r":[14.0,11.5,11.5,13.0,11.0,2.8],"m":[["Sleepy",9.0,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Güneş Kremi","r":[20.0,18.0,18.0,null,16.1,4.0],"m":[["Mustela",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Islak Mendil / Havlu","r":[14.0,11.5,11.5,null,10.6,2.8],"m":[["Sleepy",9.0,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Kremi ve Yağı","r":[20.0,18.0,18.0,19.0,16.1,4.0],"m":[["Bepanthol",15.5,null,null,null],["Mustela, Sudocrem",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Bakım","g":"Bebek Şampuanı","r":[20.0,18.0,18.0,null,16.1,4.0],"m":[["Mustela",14.5,null,null,null]]},
+{"k":"Süpermarket","a":"Bebek Beslenme","g":"Bebek Ek Besin, Bebek Maması, Süt Arttırıcı İçecekler","r":[14.2,null,null,null,12.5,2.8],"m":[]},
+{"k":"Süpermarket","a":"Bebek Beslenme","g":"Bebek Sütü, Devam Sütü","r":[14.2,null,null,null,11.2,2.8],"m":[["Aptamil, Bebelac, Golden Goat, Hipp, SMA",10.0,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Bebek Deterjanı","r":[17.0,13.0,13.0,null,13.3,3.4],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Bulaşık Makinesi Deterjanı","r":[17.0,13.0,13.0,15.0,12.5,3.4],"m":[["Bingo, Fairy, Finish",10.0,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Bulaşık Yıkama","r":[17.0,13.0,13.0,15.0,12.5,3.4],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Çamaşır Deterjanı","r":[16.0,13.0,13.0,null,12.1,3.2],"m":[["Ariel, Bingo, Omo, Perwoll, Rinso",7.5,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Çamaşır Yıkama Yan Ürünleri","r":[17.0,13.0,13.0,15.0,12.1,3.4],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Elde Bulaşık Deterjanı","r":[16.0,13.0,13.0,null,12.5,3.2],"m":[["Fairy, Pril",10.0,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Ev ve Temizlik Gereçleri","r":[17.0,13.0,13.0,15.0,13.8,3.4],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Islak Mendil","r":[14.0,11.5,11.5,null,11.0,2.8],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Kağıt Havlu","r":[16.0,13.0,13.0,15.0,12.5,3.2],"m":[["Familia, Selpak, Solo",9.5,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Kağıt Peçete, Mendil","r":[16.0,13.0,13.0,null,12.5,3.2],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Paspas ve Mop","r":[17.0,14.0,14.0,null,14.9,3.4],"m":[["Parex, Silva, SMARTER, Vileda",11.5,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Temizlik Ürünleri","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Tuvalet Kağıdı","r":[16.0,13.0,13.0,null,12.5,3.2],"m":[["Familia, Selpak, Solo",8.5,null,null,null],["Papia, Silen, Teno",9.5,null,null,null]]},
+{"k":"Süpermarket","a":"Ev Bakım ve Temizlik","g":"Yüzey Temizlik Mendilleri","r":[14.0,11.5,11.5,13.0,11.0,2.8],"m":[["Sleepy",9.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Atıştırmalık, Kuru Gıda, Süt ve Kahvaltılık","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Baklava","r":[8.0,null,null,null,null,null],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Bardak Poşet Çay","r":[19.0,16.0,16.0,null,15.6,3.8],"m":[["Çaykur, Doğadan, Lipton",8.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Bisküvi ve Kraker","r":[19.0,16.0,16.0,18.0,16.0,3.8],"m":[["Eti",11.4,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Çikolata, Sıcak Çikolata","r":[16.0,13.0,13.0,null,13.3,3.2],"m":[["Kahve Dünyası",8.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Demlik Poşet Çay","r":[16.0,13.0,13.0,15.0,13.3,3.2],"m":[["Çaykur, Lipton",8.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Diğer Gıda Ürünleri","r":[19.0,16.0,16.0,18.0,15.6,3.8],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Dökme Çay","r":[13.0,9.0,9.0,12.0,10.0,2.6],"m":[["Çaykur",5.0,null,null,null],["Lipton",7.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Enerji İçeceği","r":[19.0,16.0,16.0,null,15.6,3.8],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Filtre ve Çekirdek Kahve","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[["Jacobs, Kahve Dünyası, LavAzza, Moliendo Finest Coffee, Tchibo",10.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Granül Kahve","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Gurme & Organik Ürünler","r":[19.0,16.0,16.0,null,15.6,3.8],"m":[["Zühre Ana",10.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Hazır Noodle","r":[19.0,16.0,16.0,null,15.6,3.8],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Helva","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[["Bercekız Servet Şekerleme",10.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Kapsül Kahve","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[["Jacobs, Nespresso, Tchibo",10.5,null,null,null],["Kahve Dünyası, L'OR",11.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Krem Çikolata ve Ezme","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Küvertür, Pul Çikolata","r":[17.0,13.0,13.0,null,13.3,3.4],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Özel Ezme","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[["Lotus",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Peynir","r":[13.0,9.0,9.0,12.0,11.4,2.6],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Polen ve Propolis","r":[19.0,16.0,16.0,null,15.6,3.8],"m":[["BEE'O",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Ramazan & Kurban Paketleri","r":[19.0,16.0,16.0,null,null,null],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Sağlıklı Atıştırmalık","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[["Fellas",13.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Sıvı Yağ","r":[13.0,9.0,9.0,12.0,9.8,2.6],"m":[]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Sürülebilir Çikolata","r":[17.0,13.0,13.0,15.0,13.3,3.4],"m":[["Abdurrahman Tatlıcı, Antebella, Züber",10.2,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Tahin","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[["Bercekız Servet Şekerleme, Bozkırlı Çavuşoğlu, Wefood",10.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Tatlı Sosu","r":[19.0,16.0,16.0,null,16.0,3.8],"m":[["COCOWISS CHOCOLATE, Melwiss Chocolate",13.0,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Ton Balığı","r":[19.0,16.0,16.0,18.0,15.6,3.8],"m":[["Dardanel",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Türk Kahvesi","r":[15.0,11.0,11.0,14.0,11.5,3.0],"m":[["Dagk, Tuğba Kuruyemiş",9.0,null,null,null],["Kahve Dünyası",8.5,null,null,null],["Mehmet Efendi",5.5,null,null,null]]},
+{"k":"Süpermarket","a":"Gıda & İçecek","g":"Zeytinyağı","r":[15.0,11.0,11.0,14.0,11.5,3.0],"m":[]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Akıllı Kedi Tuvaleti, Akıllı Kedi ve Köpek Mama Su Kabı","r":[15.0,null,null,null,13.0,3.0],"m":[["Enjoy, Gimcat, Hill's, Proline, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Diğer Petshop ürünleri","r":[20.0,19.0,19.0,null,17.4,4.0],"m":[["Enjoy, Gimcat, Hill's, Proline, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Kedi Konserve Maması","r":[16.5,16.0,16.0,null,13.9,3.3],"m":[["Enjoy, Gimcat, Hill's, Proline, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null],["FELIX, Gourmet, Pawmas, Whiskas",13.5,null,null,null]]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Kedi Kumu","r":[14.5,14.0,14.0,null,12.3,2.9],"m":[["Enjoy, Gimcat, Hill's, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null],["magicsand, Proline, Toi Moi",9.0,null,null,null]]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Kedi Kuru Mama ve Köpek Kuru/Konserve Mamaları","r":[16.5,16.0,16.0,null,13.9,3.3],"m":[["Enjoy, Gimcat, Hill's, Proline, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Pet Shop","g":"Kedi Vitamini","r":[20.0,19.0,19.0,null,17.4,4.0],"m":[["BioFeline, Vet's Plus",14.5,null,null,null],["Enjoy, Gimcat, Hill's, Proline, Proplan, Reflex, Royal Canin, Wanpy",12.5,null,null,null]]},
+{"k":"Süpermarket","a":"Sağlık","g":"Cinsel Sağlık","r":[19.0,18.0,18.0,null,16.8,3.8],"m":[]},
+{"k":"Süpermarket","a":"Sağlık","g":"Genel Sağlık","r":[19.0,18.0,18.0,null,15.6,3.8],"m":[]},
+{"k":"Süpermarket","a":"Sağlık","g":"Gıda Takviyesi ve Vitamin","r":[19.0,18.0,18.0,null,16.4,3.8],"m":[]},
+{"k":"Süpermarket","a":"Sağlık","g":"Hasta Bezi ve Temizlik","r":[16.6,null,null,null,13.6,3.3],"m":[]},
+{"k":"Süpermarket","a":"Sağlık","g":"Medikal Maske","r":[20.0,null,null,null,15.6,4.0],"m":[]},
+{"k":"Süpermarket","a":"Sağlık","g":"Sporcu Besini & Supplementler","r":[19.0,18.0,18.0,null,15.6,3.8],"m":[]},
+{"k":"Elektronik","a":"Bilgisayar Grubu","g":"Tavsiye Sistemler","r":[7.0,5.5,5.5,null,null,null],"m":[]},
+{"k":"Bahçe & Yapı Market","a":"Manuel El Aletleri","g":"Kumpas, Kontrol Kalemi","r":[20.0,15.0,15.0,null,16.0,4.0],"m":[["Badem10",15.0,11.5,11.5,null]]},
+{"k":"Ev","a":"Sofra & Mutfak","g":"Termos Aksesuarları","r":[19.0,17.0,17.0,null,15.2,3.8],"m":[]}];
+const CAR={
+tex:{"n":"Trendyol Express","b":[[38.74,70.41],[73.33,78.74]],"d":[81.95,81.95,100.2,107.2,114.1,125.6,133.41,142.32,150.64,164.18,173.42,182.2,190.46,198.1,206.03,213.82,224.32,233.82,243.28,252.77,263.34,272.61,283.24,293.35,303.36,315.98,327.76,338.64,350.65,360.55,413.86,424.76,435.7,446.61,457.55,468.46,479.4,490.34,501.25,513.53,524.47,535.45,546.38,557.35,568.32,579.26,590.23,601.16,612.14,623.1,634.04,645.01,655.96,666.92,677.89,688.83,699.8,710.74,721.72,733.54,745.33,757.14,768.93,780.74,792.55,804.34,816.15,827.94,839.75,851.57,863.35,875.16,886.95,898.77,910.58,922.36,934.18,945.96,957.78,969.6,981.38,993.19,1004.98,1016.79,1028.61,1040.39,1052.2,1063.99,1075.8,1087.61,1099.41,1111.22,1123.0,1134.82,1146.63,1158.41,1170.22,1182.02,1193.83]},
+ptt:{"n":"PTT Kargo","b":[[38.74,70.41],[73.33,78.74]],"d":[81.95,81.95,100.0,105.6,110.61,120.83,129.17,138.3,150.0,169.84,178.21,187.17,196.16,205.14,214.08,223.04,232.02,240.98,249.97,258.94,267.9,276.87,285.83,294.79,303.77,312.75,321.71,330.67,339.64,348.6,720.28,737.65,755.02,772.39,789.75,807.13,824.48,841.86,859.22,876.59,893.95,911.33,928.69,946.06,963.42,980.79,998.16,1015.53,1032.89,1050.27,1067.62,1085.0,1102.36,1119.73,1137.09,1154.47,1171.83,1189.2,1206.57,1223.94,1241.3,1258.68,1276.03,1293.41,1310.76,1328.14,1345.5,1362.87,1380.23,1397.61,1414.97,1432.34,1449.71,1467.08,1484.44,1501.82,1519.17,1536.55,1553.9,1571.28,1588.64,1606.01,1623.38,1640.75,1658.11,1675.48,1692.85,1710.22,1727.58,1744.96,1762.31,1779.69,1797.04,1814.42,1831.78,1849.15,1866.52,1883.89,1901.25]},
+aras:{"n":"Aras Kargo","b":[[48.33,79.16],[80.83,86.24]],"d":[88.96,88.96,100.84,109.9,117.85,128.39,136.17,145.27,153.6,164.23,173.09,179.47,187.61,194.84,202.03,213.36,224.62,235.95,247.24,252.09,264.8,276.4,287.97,298.26,308.5,322.85,335.94,347.66,361.09,371.34,383.12,394.9,406.68,418.46,430.24,442.02,453.8,465.58,477.36,489.14,500.92,512.7,524.48,536.26,548.04,559.82,571.6,583.38,595.17,606.95,618.73,630.51,642.29,654.07,665.85,677.63,689.41,701.19,712.97,724.75,736.53,748.31,760.09,771.87,783.65,795.43,807.21,818.99,830.77,842.56,854.34,866.12,877.9,889.68,901.46,913.24,925.02,936.8,948.58,960.36,972.14,983.92,995.7,1007.48,1019.26,1031.04,1042.82,1054.6,1066.38,1078.17,1089.95,1101.73,1113.51,1125.29,1137.07,1148.85,1160.63,1172.41,1184.19]},
+surat:{"n":"Sürat Kargo","b":[[54.58,85.41],[87.08,92.49]],"d":[95.54,95.54,106.45,116.4,122.41,134.48,143.61,152.6,161.73,170.86,182.99,193.34,201.11,206.02,213.51,220.73,232.45,244.17,255.75,267.46,279.46,290.36,300.98,311.75,322.37,332.73,343.09,353.45,363.79,374.15,447.6,460.53,473.61,486.56,499.64,512.59,525.67,538.75,551.69,570.9,583.98,597.2,610.28,623.5,636.71,649.79,663.01,676.09,689.31,702.52,715.6,728.82,741.9,755.12,768.33,781.41,794.64,807.72,820.93,834.14,847.22,860.44,873.52,886.74,899.95,913.03,926.25,939.33,952.55,965.76,978.84,992.06,1005.14,1018.36,1031.58,1044.66,1057.87,1070.95,1084.17,1097.39,1110.47,1123.68,1136.76,1149.98,1163.2,1176.28,1189.49,1202.57,1215.78,1229.01,1242.09,1255.3,1268.38,1281.6,1294.82,1307.9,1321.11,1334.19,1347.41]},
+kolaygelsin:{"n":"Kolay Gelsin","b":[[55.83,86.66],[88.33,93.74]],"d":[96.59,96.59,107.09,118.64,128.09,138.59,148.04,158.54,167.99,179.54,190.04,201.59,212.09,223.64,235.19,246.74,258.29,269.84,281.39,292.94,304.49,316.04,327.59,339.14,350.69,362.24,373.79,385.34,396.89,408.44,418.94,429.44,439.94,450.44,460.94,471.44,481.94,492.44,502.94,513.44,523.94,534.44,544.94,555.44,565.94,576.44,586.94,597.44,607.94,618.44,628.94,639.44,649.94,660.44,670.94,681.44,691.94,702.44,712.94,723.44,733.94,744.44,754.94,765.44,775.94,786.44,796.94,807.44,817.94,828.44,838.94,849.44,859.94,870.44,880.94,891.44,901.94,912.44,922.94,933.44,943.94,954.44,964.94,975.44,985.94,996.44,1006.94,1017.44,1027.94,1038.44,1048.94,1059.44,1069.94,1080.44,1090.94,1101.44,1111.94,1122.44,1132.94]},
+dhl:{"n":"DHL eCommerce","b":[[57.08,87.91],[89.58,94.99]],"d":[97.99,97.99,110.99,124.99,137.99,150.99,159.99,169.99,179.99,189.99,199.99,209.99,219.99,229.99,244.98,264.99,280.99,299.99,315.99,334.99,361.99,383.99,410.99,437.99,464.99,491.99,518.99,545.99,572.99,599.99,635.98,671.97,707.96,743.95,779.94,815.93,851.92,887.91,923.9,959.89,995.88,1031.87,1067.86,1103.85,1139.84,1175.83,1211.82,1247.81,1283.8,1319.79,1355.78,1391.77,1427.76,1463.75,1499.74,1535.73,1571.72,1607.71,1643.7,1679.69,1715.68,1751.67,1787.66,1823.65,1859.64,1895.63,1931.62,1967.61,2003.6,2039.59,2075.58,2111.57,2147.56,2183.55,2219.54,2255.53,2291.52,2327.51,2363.5,2399.49,2435.48,2471.47,2507.46,2543.45,2579.44,2615.43,2651.42,2687.41,2723.4,2759.39,2795.38,2831.37,2867.36,2903.35,2939.34,2975.33,3011.32,3047.31,3083.3]},
+yurtici:{"n":"Yurtiçi Kargo","b":[[83.33,113.33],[114.16,119.16]],"d":[121.75,121.75,132.56,135.41,157.16,164.75,186.34,193.5,205.5,214.59,228.48,242.84,250.52,270.13,284.54,292.69,308.96,324.29,331.02,338.15,357.33,368.35,382.26,389.91,416.23,455.06,476.59,498.16,515.42,520.7,535.65,550.6,565.55,580.5,595.45,610.4,625.35,640.3,655.25,670.2,685.15,700.1,715.05,730.0,744.95,759.9,774.85,789.8,804.75,819.7,834.65,849.6,864.55,879.5,894.45,909.4,924.35,939.3,954.25,969.2,984.15,999.1,1014.05,1029.0,1043.95,1058.9,1073.86,1088.81,1103.76,1118.71,1133.66,1148.61,1163.56,1178.51,1193.46,1208.41,1223.36,1238.31,1253.26,1268.21,1283.16,1298.11,1313.06,1328.01,1342.96,1357.91,1372.86,1387.81,1402.76,1417.71,1432.66,1447.61,1462.56,1477.51,1492.46,1507.41,1522.36,1537.31,1552.26]}};
+const CAPS=[200,350],BAND_DESI=10,FEE=10.99,FEE_TODAY=4.99;
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+/* KDV hariç kargo ücreti */
+function ship(car,price,desi,slow){
+  const c=CAR[car],d=Math.max(1,Math.ceil(desi-1e-6));
+  if(d<=BAND_DESI)for(let i=0;i<2;i++)if(price<CAPS[i])return{v:c.b[slow?1:0][i],band:i};
+  return{v:c.d[d-1],band:-1};
+}
+/* q: cost,costInc,vat,cv,goal,goalT,com,car,desi,day,ret,pack,ads,st — oranlar yüzde */
+function prep(q){
+  const cv=(q.cv==='same'?q.vat:+q.cv)/100,cost=q.costInc?q.cost/(1+cv):q.cost;
+  return{q,cv,cost,pack:q.pack/1.2,goal:q.goalT==='pct'?cost*q.goal/100:q.goal,fee:q.day==='today'?FEE_TODAY:FEE,
+    k:(1-(q.st?.01:0))/(1+q.vat/100)-(q.com+q.ads)/120,rr:q.ret/(100-q.ret),back:CAR[q.car].d[Math.max(1,Math.ceil(q.desi-1e-6))-1]};
+}
+const fixed=(p,s)=>p.cost+p.pack+s+p.fee+p.rr*(s+p.back+p.fee+p.pack);
+function profit(q,P){const p=prep(q),s=ship(q.car,P,q.desi,q.day==='late').v;return p.k*P-fixed(p,s)}
+function up(x,rnd){const c=Math.ceil(x*100-1e-6)/100;if(!rnd)return c;const e=+rnd,b=Math.floor(c)+e;return r2(b+1e-9>=c?b:b+1)}
+function solve(q){
+  const p=prep(q);if(p.k<=0.01)return null;
+  const edges=Math.ceil(q.desi-1e-6)<=BAND_DESI?[0,...CAPS,Infinity]:[0,Infinity];
+  for(let i=0;i<edges.length-1;i++){
+    const s=ship(q.car,edges[i],q.desi,q.day==='late').v,x=up(Math.max((p.goal+fixed(p,s))/p.k,edges[i]),q.rnd);
+    if(x<edges[i+1])return x;
+  }
+  return null;
+}
+/* Kalem kalem döküm, KDV dahil nakit akışı; ödenecek KDV yuvarlama farkını taşır */
+function parts(q,P){
+  const p=prep(q),sh=ship(q.car,P,q.desi,q.day==='late'),o={P,band:sh.band};
+  o.com=r2(P*q.com/100);o.ship=r2(sh.v*1.2);o.fee=r2(p.fee*1.2);o.st=q.st?r2(P/(1+q.vat/100)*.01):0;
+  o.ads=r2(P*q.ads/100);o.cost=r2(p.cost*(1+p.cv));o.pack=r2(q.pack);
+  o.ret=r2(p.rr*(sh.v+p.back+p.fee+p.pack));o.profit=r2(profit(q,P));
+  o.pay=r2(P-o.com-o.ship-o.fee-o.st);
+  o.vat=r2(P-o.com-o.ship-o.fee-o.st-o.ads-o.cost-o.pack-o.ret-o.profit);
+  return o;
+}
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2}),n0=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+const tl=x=>nf.format(x)+' TL',num=v=>{let s=String(v??'').trim().replace(/\s|TL|%/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return s===''?0:+s};
+const fold=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'})[c]);
+const SIZES=[['2','Küçük','1–2 desi'],['5','Orta','5 desi'],['10','Büyük','10 desi'],['own','Ölç','cm ve kg']];
+const DAYS=[['today','Aynı gün','Bugün Kargoda'],['next','Ertesi gün','1 gün termin'],['late','Daha geç','2 gün ve üstü']];
+const LV=[['0','Standart'],['3','Seviye 3',3],['2','Seviye 4',2],['1','Seviye 5',1],['4','Yeni satıcı (ilk 2 ay)',4],['5','Kadın girişimci',5]];
+/* Tabloda geçmeyen günlük kelimeler */
+const SYN=[['tisort t-shirt tshirt gomlek kazak sweatshirt hirka bluz elbise etek pantolon jean tayt mont ceket kaban corap pijama sutyen boxer bikini esofman tulum','ust giyim'],['kupa bardak tabak fincan kase catal kasik canta','sofra grubu'],['tencere tava','pisirme'],['kilif kapak','kapak & kilif'],['kulaklik airpods','tws bluetooth kulaklik'],['nevresim yastik carsaf battaniye havlu yorgan','ev tekstili'],['figur heykel dekor saksilik mumluk organizer','tablo, kirlent'],['kolye kupe yuzuk bileklik','taki'],['krem serum losyon','cilt bakim'],['ruj rimel fondoten','makyaj'],['sampuan','sac bakim'],['kahve cay baharat bal makarna','gida'],['bot sneaker cizme sandalet','terlik'],['roman hikaye','roman'],['laptop notebook macbook','dizustu bilgisayar'],['defter kalem','kirtasiye']].map(([w,t])=>[w.split(' '),t]);
+const IX=K.map(g=>fold(g.a+' '+g.g+' '+g.k)),IW=IX.map(s=>s.split(/[^a-z0-9]+/));
+const find=re=>K.findIndex((g,i)=>re.test(IX[i]));
+const DEF={cost:'120',costInc:'1',kat:find(/^ev dekorasyon tablo/),vat:'20',goal:'50',goalT:'tl',size:'2',en:'30',boy:'20',yuk:'15',kg:'1',day:'next',car:'tex',ret:'0',pack:'0',disc:'0',ads:'0',lvl:'0',br:'',own:'',cv:'same',st:'1',rnd:'',tryP:''};
+const KEY='fiyat-v1';let S={...DEF};
+const katId=g=>g.a+'|'+g.g;
+const dump=()=>({...S,kat:K[S.kat]?katId(K[S.kat]):''});
+const load=o=>{if(!o||typeof o!=='object')return;for(const k in DEF)if(k!=='kat'&&typeof o[k]==='string')S[k]=o[k];const i=K.findIndex(g=>katId(g)===o.kat);if(i>=0)S.kat=i;if(!CAR[S.car])S.car='tex'};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const TXT=['cost','goal','en','boy','yuk','kg','ret','pack','disc','ads','own','tryP'],SEL=['car','lvl','br','cv','st','rnd'],RAD=['costInc','goalT','vat','size','day'];
+const seg=(el,name,a)=>el.innerHTML=a.map(([v,t,s])=>`<label><input type="radio" name="${name}" id="${name}-${v}" value="${v}">${t}${s?`<small>${s}</small>`:''}</label>`).join('');
+seg($('sizeS'),'size',SIZES);seg($('dayS'),'day',DAYS);seg($('vatS'),'vat',[['20','%20 KDV'],['10','%10'],['1','%1'],['0','%0']]);
+$('car').innerHTML=Object.entries(CAR).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+const sugVat=g=>g.k==='Giyim'||g.k==='Ayakkabı & Çanta'||/^(Ev Tekstili|Atkı|Banyo$)/.test(g.a)?'10':g.k==='Kitap'&&g.a==='Kitap'?'0':g.a==='Gıda & İçecek'?'1':'20';
+function lists(){
+  const g=K[S.kat];
+  $('lvl').innerHTML=LV.map(([v,t,i])=>{const r=i?g.r[i]:g.r[0];return`<option value="${v}"${r==null?' disabled':''}>${t}${r==null?' (bu grupta yok)':' · %'+n0.format(r)}</option>`}).join('');
+  if(+S.lvl&&g.r[+S.lvl]==null)S.lvl='0';
+  $('brQ').hidden=!g.m.length;$('br').innerHTML='<option value="">Listede yok</option>'+g.m.flatMap((m,i)=>m[0].split(', ').map(b=>[b,i,m[1]])).sort((a,b)=>a[0].localeCompare(b[0],'tr')).map(([b,i,r])=>`<option value="${esc(i+'|'+b)}">${esc(b)} · %${n0.format(r)}</option>`).join('');
+  if(![...$('br').options].some(o=>o.value===S.br))S.br='';
+}
+function fill(){
+  lists();TXT.forEach(k=>$(k).value=S[k]);SEL.forEach(k=>$(k).value=S[k]);
+  RAD.forEach(k=>document.querySelectorAll(`[name=${k}]`).forEach(e=>e.checked=e.value===S[k]));
+  $('kat').value=K[S.kat].a;
+}
+function com(){
+  const g=K[S.kat],l=+S.lvl;if(String(S.own).trim()!=='')return num(S.own);
+  let r=l?g.r[l]:g.r[0];
+  if(S.br){const m=g.m[+S.br.split('|')[0]],b=l>=1&&l<=3&&m[1+l]!=null?m[1+l]:m[1];if(b!=null)r=Math.min(r,b)}
+  return r;
+}
+const desi=()=>S.size!=='own'?+S.size:Math.max(num(S.en)*num(S.boy)*num(S.yuk)/3000,num(S.kg));
+const query=()=>({cost:num(S.cost),costInc:S.costInc==='1',vat:+S.vat,cv:S.cv,goal:num(S.goal),goalT:S.goalT,com:com(),car:S.car,desi:desi(),day:S.day,ret:num(S.ret),pack:num(S.pack),ads:num(S.ads),st:S.st==='1',rnd:S.rnd});
+function check(q){
+  const lab={cost:'Ürün maliyetini',goal:'Kazancı',com:'Komisyonu',desi:'Paket ölçüsünü',ret:'İade oranını',pack:'Paket malzemesini',ads:'Reklam oranını'};
+  for(const k in lab)if(!Number.isFinite(q[k])||q[k]<0)return lab[k]+' rakamla yaz.';
+  const d=num(S.disc);if(!Number.isFinite(d)||d<0||d>90)return'İndirimi 0 ile 90 arasında yaz.';
+  if(q.cost<=0)return'Ürün maliyetini yaz.';
+  if(q.desi<=0)return'Paketin ölçülerini yaz.';
+  if(q.desi>99)return'99 desiden büyük paketlerde ağır kargo bedeli eklenir. Bu sürüm onları hesaplamıyor.';
+  if(q.ret>60)return'İade oranını 60’ın altında yaz.';
+}
+let cur=null;
+function draw(){
+  const g=K[S.kat],q=query(),c=q.com;
+  $('katH').innerHTML=`${esc(g.k)} · ${esc(g.g.length>70?g.g.slice(0,68)+'…':g.g)} · <b>Komisyon %${Number.isFinite(c)?n0.format(c):'?'}</b>`;
+  const sv=sugVat(g);$('vatH').innerHTML=S.vat===sv?'Ürünün KDV oranı. Faturandakiyle aynı mı, kontrol et.':`Bu grupta oran çoğunlukla %${sv}. Faturandakini seç.`;
+  $('dims').hidden=S.size!=='own';
+  $('sizeH').textContent=Number.isFinite(q.desi)&&q.desi>0?(S.size==='own'?`Paketin ${Math.max(1,Math.ceil(q.desi-1e-6))} desi sayılır.`:'Emin değilsen “Ölç”ü seç.'):'';
+  $('goalU').textContent=S.goalT==='pct'?'%':'TL';
+  const ex=[q.ret&&`iade %${n0.format(q.ret)}`,q.pack&&`paket ${n0.format(q.pack)} TL`,num(S.disc)&&`indirim %${n0.format(num(S.disc))}`,q.ads&&`reklam %${n0.format(q.ads)}`].filter(Boolean);
+  $('moreH').textContent=ex.length?ex.join(', '):'iade, paket malzemesi, indirim, reklam';
+  let e=check(q),P=null;if(!e){P=solve(q);if(P==null)e='Komisyon, reklam ve vergi satışın tamamını alıyor. Oranları düşür.'}
+  $('goalH').textContent=!e&&S.goalT==='pct'?`Satış başına ${tl(prep(q).goal)} (KDV hariç maliyetten).`:'';
+  $('err').hidden=!e;$('ok').style.display=e?'none':'grid';$('err').textContent=e||'';
+  $('dockP').textContent=e?'–':tl(P);$('dockS').textContent=e?'Eksik bilgi var':'Satış fiyatın';
+  for(const d of['d1','d2','d3'])$(d).hidden=!!e;
+  if(e){cur=null;return}
+  const o=parts(q,P),d=num(S.disc),L=d?r2(P/(1-d/100)):P;cur=L;
+  $('lead').textContent=d?'İlana yazacağın fiyat':'Satış fiyatın';
+  $('price').innerHTML=nf.format(L)+'<small>TL</small>';
+  $('sub').innerHTML=(d?`%${n0.format(d)} indirimle müşteri <b>${tl(P)}</b> öder. `:'')+`Trendyol hesabına <b>${tl(o.pay)}</b> yatırır.`;
+  const T=r2(o.com+o.ship+o.fee),V=r2(o.vat+o.st),M=r2(o.cost+o.pack+o.ads+o.ret);
+  const G=[['--cost',M===o.cost?'Ürün maliyeti':'Ürün ve diğer giderler',M],['--ty','Trendyol ve kargo',T,`komisyon ${tl(o.com)}, kargo ${tl(o.ship)}, hizmet ${tl(o.fee)}`],['--tax','Vergiler',V,o.st?'KDV ve stopaj':'KDV'],['--win','Sana kalan',o.profit]];
+  const sum=G.reduce((a,x)=>a+Math.max(0,x[2]),0);
+  $('bar').innerHTML=G.map(x=>`<i style="width:${Math.max(0,x[2])/sum*100}%;background:var(${x[0]})"></i>`).join('');
+  $('bar').setAttribute('aria-label',G.map(x=>x[1]+' '+tl(x[2])).join(', '));
+  $('leg').innerHTML=G.map(x=>`<div><i style="background:var(${x[0]})"></i><dt>${x[1]}${x[3]?`<small>${x[3]}</small>`:''}</dt><dd>${tl(x[2])}</dd></div>`).join('');
+  tips(q,P);
+  const bn=o.band<0?`${Math.max(1,Math.ceil(q.desi-1e-6))} desi tarifesi`:`${o.band?'200–349,99':'0–199,99'} TL baremi, ${S.day==='late'?'geç gönderim':'hızlı gönderim'}`;
+  const R=[['Müşterinin ödediği',o.P,'','t'],[`Komisyon (%${n0.format(c)})`,-o.com],[`Kargo, ${CAR[S.car].n}`,-o.ship,bn+', KDV dahil'],['Platform hizmet bedeli',-o.fee,'KDV dahil'],['E-ticaret stopajı',-o.st,'KDV hariç fiyatın %1’i'],['Trendyol’un yatıracağı',o.pay,'','t'],['Ürün maliyeti',-o.cost,'KDV dahil'],['Paket malzemesi',-o.pack,'KDV dahil'],['Reklam',-o.ads,'KDV dahil'],['İade payı',-o.ret,'İadelerin maliyeti, kalan satışlara bölündü'],[o.vat<0?'Mahsup edeceğin KDV':'Ödeyeceğin KDV',-o.vat,o.vat<0?'Giderlerindeki KDV satıştakinden fazla; nakit değil, sonraki aylara devreder':'Satıştaki KDV eksi giderlerindeki KDV'],['Sana kalan',o.profit,`Maliyetin %${n0.format(Math.round(o.profit/prep(q).cost*100))}’i, gelir vergisinden önce`,'t']];
+  $('tab').innerHTML=R.filter(x=>x[3]||Math.abs(x[1])>=.005).map(([a,b,s,t])=>`<tr class="${t||''}"><td>${a}${s?`<small>${s}</small>`:''}</td><td>${b<0?'−'+tl(-b):tl(b)}</td></tr>`).join('');
+  tryIt(q);
+  const all=Object.keys(CAR).map(k=>[k,solve({...q,car:k})]).filter(x=>x[1]!=null).sort((a,b)=>a[1]-b[1]),mx=all[all.length-1][1];
+  $('cars').innerHTML=all.map(([k,p])=>`<button type="button" data-set="car:${k}" aria-pressed="${k===S.car}">${CAR[k].n}<span style="width:${p/mx*100}%"></span><em>${tl(p)}</em></button>`).join('');
+}
+function tips(q,P){
+  const out=[],w=(set,h,a)=>out.push(`<button type="button" data-set="${set}">${h} <u>${a}</u></button>`);
+  if(q.day==='late'){const x=solve({...q,day:'next'});if(x&&P-x>=1)w('day:next',`Ertesi gün kargoya verirsen <b>${tl(x)}</b> yeter, kârın değişmez.`,'Uygula')}
+  const best=Object.keys(CAR).map(k=>[k,solve({...q,car:k})]).filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
+  if(best&&best[0]!==q.car&&P-best[1]>=1)w('car:'+best[0],`${CAR[best[0]].n} ile <b>${tl(best[1])}</b> yeter, kârın değişmez.`,'Uygula');
+  if(Math.ceil(q.desi-1e-6)<=BAND_DESI){const cap=[...CAPS].reverse().find(c=>P>=c);if(cap){const x=cap-.01,y=profit(q,x),g=prep(q).goal;if(y>0&&y>=g*.6&&P/x<1.35)w('try:'+x.toFixed(2).replace('.',','),`<b>${tl(x)}</b> yaparsan kargo ucuzlar. Sana ${tl(y)} kalır, müşteri ${tl(P-x)} az öder.`,'İncele')}}
+  $('tips').innerHTML=out.slice(0,2).join('');
+}
+function tryIt(q){
+  const x=num(S.tryP),el=$('tryR');if(String(S.tryP).trim()===''){el.textContent='Müşterinin ödeyeceği fiyatı yaz, sana kalanı gör.';return}
+  if(!(x>0)){el.textContent='Fiyatı rakamla yaz.';return}
+  const o=parts(q,x);el.innerHTML=o.profit>=0?`Sana <b>${tl(o.profit)}</b> kalır. Trendyol hesabına ${tl(o.pay)} yatırır.`:`<b>${tl(-o.profit)} zarar edersin.</b> Trendyol hesabına ${tl(o.pay)} yatırır.`;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(dump()))}catch{}}
+const go=()=>{draw();save()};
+$('f').addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('input',e=>{const t=e.target,k=t.type==='radio'?t.name:t.id;if(!(k in DEF)||k==='kat')return;S[k]=t.value;go()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const [k,v]=b.dataset.set.split(':');
+  if(k==='try'){S.tryP=v;fill();go();$('d2').open=true;$('d2').scrollIntoView({block:'center'});return}
+  S[k]=v;fill();go()});
+$('reset').onclick=()=>{S={...DEF};fill();go()};
+$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText(nf.format(cur).replace(/\./g,''));b.textContent='Kopyalandı'}catch{b.textContent='Kopyalanamadı, elle seç'}setTimeout(()=>b.textContent='Fiyatı kopyala',1800)};
+$('dock').onclick=()=>$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const io=new IntersectionObserver(x=>$('dock').classList.toggle('off',x[0].isIntersecting),{threshold:.15});io.observe($('res'));
+/* Ürün arama */
+const inp=$('kat'),kl=$('kl');let hits=[],at=-1;
+function search(s){
+  const t=fold(s).split(/[^a-z0-9-]+/).filter(Boolean);if(!t.length)return K.map((_,i)=>i);
+  const syn=SYN.filter(([w])=>t.some(x=>x.length>2&&w.some(y=>y.startsWith(x)||x.startsWith(y)))).map(x=>x[1]);
+  return K.map((g,i)=>{let p=0;for(const x of t){if(IW[i].includes(x))p+=5;else if(IW[i].some(y=>y.startsWith(x)))p+=3;else if(x.length>4&&IW[i].some(y=>y.length>3&&x.startsWith(y)))p+=2}
+    const h=fold(g.a);for(const x of t)if(h.split(/[^a-z0-9]+/).some(y=>y===x||x.length>3&&y.startsWith(x)))p+=4;
+    if(h.startsWith(t.join(' ')))p+=3;if(syn.some(y=>IX[i].includes(y)))p+=12;return[i,p]}).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,40).map(x=>x[0]);
+}
+function show(s){hits=search(s);at=hits.length&&s?0:-1;
+  kl.innerHTML=hits.map((i,n)=>`<li role="option" id="o${n}" data-i="${i}" aria-selected="${n===at}"><b>${esc(K[i].a)}</b><i>%${n0.format(K[i].r[0])}</i><small>${esc(K[i].g)}</small></li>`).join('')+`<li role="option" id="oX" data-i="own"><b>${hits.length?'Listede yok mu?':'Bulunamadı.'} Komisyonu kendin yaz</b></li>`;
+  kl.hidden=false;kl.scrollTop=0;inp.setAttribute('aria-expanded','true')}
+function hide(){kl.hidden=true;inp.setAttribute('aria-expanded','false');inp.removeAttribute('aria-activedescendant');inp.value=K[S.kat].a}
+function pick(i){if(i==='own'){hide();$('more').open=true;$('own').focus();return}S.kat=+i;S.vat=sugVat(K[S.kat]);S.br='';S.own='';fill();hide();go()}
+inp.onfocus=()=>{inp.select();show('')};inp.oninput=()=>show(inp.value);inp.onblur=hide;
+kl.onmousedown=e=>{e.preventDefault()};kl.onclick=e=>{const l=e.target.closest('li');if(l){pick(l.dataset.i);if(l.dataset.i!=='own')inp.blur()}};
+inp.onkeydown=e=>{if(e.key==='Escape'){hide();return}if(e.key==='Enter'){e.preventDefault();if(!kl.hidden&&at>=0){pick(hits[at]);inp.blur()}return}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();if(kl.hidden)show('');at=Math.max(0,Math.min(hits.length-1,at+(e.key==='ArrowDown'?1:-1)));
+  [...kl.children].forEach((l,n)=>l.setAttribute('aria-selected',n===at));kl.children[at]?.scrollIntoView({block:'nearest'});inp.setAttribute('aria-activedescendant','o'+at)};
+const age=Math.floor((Date.now()-new Date(CHECKED+'T00:00'))/864e5);
+if(age>45){$('warn').hidden=false;$('warn').textContent=`Fiyatlar ${age} gün önce kontrol edildi. Trendyol o günden beri değiştirmiş olabilir.`}
+fill();draw();
+}</script>
+</body></html>
